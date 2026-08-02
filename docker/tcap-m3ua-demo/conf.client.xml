@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!-- TCAP-over-M3UA client for the docker compose demo.
+     Wraps each byte-encoded TCAP PDU in M3UA-DATA -> SCCP-UDT over Linux kernel
+     SCTP (init-args="type=m3ua"); dials the "server" compose service by name;
+     stats to /tmp. -->
+<configuration name="TCAP/M3UA Client Conf">
+  <define entity="transport"
+    name="trans-1"
+    file="libtrans_ip.so"
+    create_function="create_cipio_instance"
+    delete_function="delete_cipio_instance"
+    init-args="type=m3ua">
+  </define>
+
+  <define entity="channel"
+    name="channel-1"
+    protocol="tcap-ip-v1"
+    transport="trans-1"
+    reconnect="yes"
+    open-args="mode=client;dest=server:2905">
+  </define>
+
+  <define entity="traffic-param" name="call-rate" value="1"></define>
+  <define entity="traffic-param" name="display-period" value="1"></define>
+  <define entity="traffic-param" name="log-stat-period" value="1"></define>
+  <define entity="traffic-param" name="log-stat-file" value="/tmp/client-stat.csv"></define>
+  <define entity="traffic-param" name="call-timeout-ms" value="10000"></define>
+  <define entity="traffic-param" name="display-scenario-stat" value="true"></define>
+  <define entity="traffic-param" name="display-protocol-stat" value="true"></define>
+  <define entity="traffic-param" name="log-protocol-stat-period" value="5"></define>
+  <define entity="traffic-param" name="log-protocol-stat-name" value="all"></define>
+  <define entity="traffic-param" name="log-protocol-stat-file" value="/tmp/client-protocol-stat.csv"></define>
+
+  <define entity="traffic-param" name="max-send" value="200"></define>
+  <define entity="traffic-param" name="max-receive" value="200"></define>
+  <define entity="traffic-param" name="max-simultaneous-calls" value="2000"></define>
+  <define entity="traffic-param" name="select-timeout-ms" value="50"></define>
+</configuration>

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!-- TCAP-over-SCTP server for the docker compose demo.
+     Uses the stock tcap-ip dictionary/scenarios shipped in the image, but the
+     transport is native Linux kernel SCTP (init-args="type=sctp") instead of
+     TCP -- i.e. TCAP simulated over SCTP, no proprietary SS7 stack.
+     Binds 0.0.0.0 (reachable from the client container); stats to /tmp. -->
+<configuration name="TCAP/SCTP Server Conf">
+  <define entity="transport"
+    name="trans-1"
+    file="libtrans_ip.so"
+    create_function="create_cipio_instance"
+    delete_function="delete_cipio_instance"
+    init-args="type=sctp">
+  </define>
+
+  <define entity="channel"
+    name="channel-1"
+    protocol="tcap-ip-v1"
+    transport="trans-1"
+    open-args="mode=server;source=0.0.0.0:7797">
+  </define>
+
+  <define entity="traffic-param" name="display-period" value="1"></define>
+  <define entity="traffic-param" name="log-stat-period" value="1"></define>
+  <define entity="traffic-param" name="log-stat-file" value="/tmp/server-stat.csv"></define>
+  <define entity="traffic-param" name="call-timeout-ms" value="10000"></define>
+  <define entity="traffic-param" name="display-scenario-stat" value="true"></define>
+  <define entity="traffic-param" name="display-protocol-stat" value="true"></define>
+  <define entity="traffic-param" name="log-protocol-stat-period" value="5"></define>
+  <define entity="traffic-param" name="log-protocol-stat-name" value="all"></define>
+  <define entity="traffic-param" name="log-protocol-stat-file" value="/tmp/server-protocol-stat.csv"></define>
+
+  <define entity="traffic-param" name="max-send" value="2000"></define>
+  <define entity="traffic-param" name="max-receive" value="2000"></define>
+  <define entity="traffic-param" name="max-simultaneous-calls" value="2000"></define>
+  <define entity="traffic-param" name="select-timeout-ms" value="50"></define>
+</configuration>

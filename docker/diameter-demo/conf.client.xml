@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!-- Diameter client config for the docker compose demo.
+     Differs from exe-env/diameter-env/config/conf.client.xml only in:
+       - dials the "server" compose service by name (Compose DNS), and
+       - writes stats to /tmp (writable by the non-root container user). -->
+<configuration name="Compose IP Client Conf">
+  <define entity="transport"
+    name="trans-1"
+    file="libtrans_ip.so"
+    create_function="create_cipio_instance"
+    delete_function="delete_cipio_instance"
+    init-args="type=tcp">
+  </define>
+
+  <define entity="channel"
+    name="channel-1"
+    protocol="diameter-v1"
+    transport="trans-1"
+    open-args="mode=client;dest=server:3868">
+  </define>
+
+  <define entity="traffic-param" name="call-rate" value="1"></define>
+  <define entity="traffic-param" name="display-period" value="1"></define>
+  <define entity="traffic-param" name="log-stat-period" value="1"></define>
+  <define entity="traffic-param" name="log-stat-file" value="/tmp/client-stat.csv"></define>
+  <define entity="traffic-param" name="call-timeout-ms" value="10000"></define>
+  <define entity="traffic-param" name="display-scenario-stat" value="true"></define>
+  <define entity="traffic-param" name="display-protocol-stat" value="true"></define>
+  <define entity="traffic-param" name="log-protocol-stat-period" value="5"></define>
+  <define entity="traffic-param" name="log-protocol-stat-name" value="all"></define>
+  <define entity="traffic-param" name="log-protocol-stat-file" value="/tmp/client-protocol-stat.csv"></define>
+
+  <define entity="traffic-param" name="max-send" value="200"></define>
+  <define entity="traffic-param" name="max-receive" value="200"></define>
+  <define entity="traffic-param" name="max-simultaneous-calls" value="2000"></define>
+  <define entity="traffic-param" name="select-timeout-ms" value="50"></define>
+</configuration>

@@ -1,0 +1,77 @@
+# Two Seagull containers exchanging TCAP over native Linux (kernel) SCTP.
+#
+#   cd docker/tcap-sctp-demo
+#   docker compose up --build          # Ctrl-C to stop, then: docker compose down
+#
+# This "simulates TCAP" without the proprietary HP OpenCall SS7 stack: Seagull's
+# stock tcap-ip dictionary encodes/decodes the TCAP PDUs (shipped in the image
+# at /opt/seagull/tcap-ip-env), and the libtrans_ip transport carries them over
+# the Linux kernel SCTP stack via init-args="type=sctp" (one-to-one SCTP, same
+# stream socket API as TCP -- no libsctp needed, just the in-kernel sctp module).
+#
+# The client dials the server by its Compose service name ("server:7797").
+# Both services run fully unprivileged (see the *hardening anchor).
+#
+# NOTE: the host kernel must have the SCTP module available (it auto-loads on
+# first SCTP socket). Docker's default seccomp/caps already permit SCTP sockets.
+
+x-hardening: &hardening
+  user: "10001:10001"
+  read_only: true
+  cap_drop:
+    - ALL
+  security_opt:
+    - no-new-privileges:true
+  tmpfs:
+    - /tmp
+
+services:
+  server:
+    <<: *hardening
+    build:
+      context: ../..
+    image: seagull:latest
+    container_name: seagull-tcap-server
+    tty: true
+    command:
+      - -conf
+      - /cfg/conf.server.xml
+      - -dico
+      - /opt/seagull/tcap-ip-env/config/tcap-ip-dictionary.xml
+      - -scen
+      - /opt/seagull/tcap-ip-env/scenario/server.xml
+      - -log
+      - /tmp/server.log
+      - -llevel
+      - ET
+    volumes:
+      - ./conf.server.xml:/cfg/conf.server.xml:ro
+    healthcheck:
+      # SCTP has no /dev/tcp probe; the kernel lists listening SCTP endpoints
+      # (with their local port) in /proc/net/sctp/eps.
+      test: ["CMD", "bash", "-c", "grep -qw 7797 /proc/net/sctp/eps"]
+      interval: 2s
+      timeout: 2s
+      retries: 15
+
+  client:
+    <<: *hardening
+    image: seagull:latest
+    container_name: seagull-tcap-client
+    tty: true
+    depends_on:
+      server:
+        condition: service_healthy
+    command:
+      - -conf
+      - /cfg/conf.client.xml
+      - -dico
+      - /opt/seagull/tcap-ip-env/config/tcap-ip-dictionary.xml
+      - -scen
+      - /opt/seagull/tcap-ip-env/scenario/client.xml
+      - -log
+      - /tmp/client.log
+      - -llevel
+      - ET
+    volumes:
+      - ./conf.client.xml:/cfg/conf.client.xml:ro

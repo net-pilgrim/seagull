@@ -1,0 +1,77 @@
+# Two Seagull containers exchanging Diameter traffic over a Compose network.
+#
+#   cd docker/diameter-demo
+#   docker compose up --build          # Ctrl-C to stop, then: docker compose down
+#
+# The client dials the server by its Compose service name ("server:3868");
+# Seagull's IP transport resolves hostnames via getaddrinfo, so no static IPs
+# are needed. Each service runs Seagull in the foreground with a pseudo-TTY
+# (tty: true) so its live stats display / keyboard control initialise cleanly.
+#
+# The scenario is the stock diameter example (CER/CEA capabilities exchange
+# then a stream of SAR -> SAA) shipped in the image at /opt/seagull/diameter-env.
+#
+# Both services run fully unprivileged (see the *hardening anchor): non-root
+# user, all Linux capabilities dropped, no privilege escalation, and a
+# read-only root filesystem with a writable tmpfs only for /tmp (where Seagull
+# writes its logs and stat CSVs).
+
+x-hardening: &hardening
+  user: "10001:10001"           # the non-root "seagull" user baked into the image
+  read_only: true               # immutable root filesystem
+  cap_drop:
+    - ALL                       # Seagull only needs ordinary TCP sockets (port 3868)
+  security_opt:
+    - no-new-privileges:true
+  tmpfs:
+    - /tmp                      # the only writable path required at runtime
+
+services:
+  server:
+    <<: *hardening
+    build:
+      context: ../..            # repo root (where the Dockerfile lives)
+    image: seagull:latest
+    container_name: seagull-server
+    tty: true
+    command:
+      - -conf
+      - /cfg/conf.server.xml
+      - -dico
+      - /opt/seagull/diameter-env/config/base_cx.xml
+      - -scen
+      - /opt/seagull/diameter-env/scenario/sar-saa.server.xml
+      - -log
+      - /tmp/server.log
+      - -llevel
+      - ET
+    volumes:
+      - ./conf.server.xml:/cfg/conf.server.xml:ro
+    healthcheck:
+      # bash /dev/tcp probe -- succeeds once the listener is up on 3868.
+      test: ["CMD", "bash", "-c", "</dev/tcp/localhost/3868"]
+      interval: 2s
+      timeout: 2s
+      retries: 15
+
+  client:
+    <<: *hardening
+    image: seagull:latest       # reuses the image built by the server service
+    container_name: seagull-client
+    tty: true
+    depends_on:
+      server:
+        condition: service_healthy
+    command:
+      - -conf
+      - /cfg/conf.client.xml
+      - -dico
+      - /opt/seagull/diameter-env/config/base_cx.xml
+      - -scen
+      - /opt/seagull/diameter-env/scenario/sar-saa.client.xml
+      - -log
+      - /tmp/client.log
+      - -llevel
+      - ET
+    volumes:
+      - ./conf.client.xml:/cfg/conf.client.xml:ro

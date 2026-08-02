@@ -1,0 +1,11 @@
+# Keep the build context small and force a clean in-container build.
+.git
+build-*/
+work-*/
+ext-*/
+bin/
+build-cmake/
+*.o
+*.so
+*.a
+*.log

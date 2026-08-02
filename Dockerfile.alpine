@@ -1,0 +1,56 @@
+# syntax=docker/dockerfile:1
+#
+# Seagull on Alpine Linux (musl libc) -- a smaller alternative to the
+# glibc/Ubuntu Dockerfile.
+#
+#   docker build -f Dockerfile.alpine -t seagull:alpine .
+#   docker run --rm seagull:alpine            # prints the command syntax
+#
+# The source builds cleanly against musl (see the LLONG_MAX guard in
+# common/integer_t.hpp). Architecture-neutral: also builds for arm64 via buildx.
+
+# ---------------------------------------------------------------------------
+# Stage 1: build
+# ---------------------------------------------------------------------------
+FROM alpine:3.20 AS builder
+
+# build-base = gcc/g++/make/musl-dev;
+# openssl-dev provides the headers for libtrans_iptls.so and lib_crypto.so.
+RUN apk add --no-cache build-base cmake flex bison openssl-dev
+
+WORKDIR /src
+COPY . .
+
+RUN cmake -S . -B build -DCMAKE_BUILD_TYPE=Release \
+    && cmake --build build -j "$(nproc)"
+
+# ---------------------------------------------------------------------------
+# Stage 2: runtime
+# ---------------------------------------------------------------------------
+FROM alpine:3.20 AS runtime
+
+# libstdc++ pulls in libgcc; bash is needed by the bundled example run/*.sh;
+# libssl3/libcrypto3 are needed by the libtrans_iptls.so / lib_crypto.so plugins.
+RUN apk add --no-cache libstdc++ bash libssl3 libcrypto3 \
+    && adduser -D -u 10001 seagull
+
+# Layout mirrors the project's historical install layout:
+#   binaries + plugin .so  -> /usr/local/bin
+#   example environments   -> /opt/seagull/<proto>-env
+#   default remote-ctrl dico -> /opt/seagull/config
+COPY --from=builder /src/build/bin/ /usr/local/bin/
+COPY --from=builder /src/exe-env/ /opt/seagull/
+COPY --from=builder /src/generator-control/remote-ctrl.xml /opt/seagull/config/
+
+# Example configs write stats/logs to ../logs relative to each env's run/ dir.
+RUN for d in /opt/seagull/*-env; do mkdir -p "$d/logs"; done \
+    && chown -R seagull:seagull /opt/seagull
+
+# Plugins are dlopen'ed by file name; the example scripts also expect this path.
+ENV LD_LIBRARY_PATH=/usr/local/bin
+
+USER seagull
+WORKDIR /opt/seagull
+
+ENTRYPOINT ["seagull"]
+CMD ["-help"]

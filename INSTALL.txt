@@ -1,0 +1,53 @@
+//
+//  This program is free software; you can redistribute it and/or modify
+//  it under the terms of the GNU General Public License as published by
+//  the Free Software Foundation; either version 2 of the License, or
+//  (at your option) any later version.
+//
+//  This program is distributed in the hope that it will be useful,
+//  but WITHOUT ANY WARRANTY; without even the implied warranty of
+//  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+//  GNU General Public License for more details.
+//
+//  You should have received a copy of the GNU General Public License
+//  along with this program; if not, write to the Free Software
+//  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
+//
+// (c)Copyright 2006 Hewlett-Packard Development Company, LP.
+//
+//
+
+Seagull is built with CMake. (The legacy build.ksh / build.conf ksh build
+system has been removed; its target and flag definitions now live in
+CMakeLists.txt.)
+
+Build prerequisites: a C++ compiler (g++), cmake, make, flex and bison.
+  On Debian/Ubuntu: apt-get install g++ make cmake flex bison libfl-dev
+
+To compile Seagull from the source:
+- cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+- cmake --build build -j
+- Binaries and dlopen'able plugin libraries are in build/bin/. Copy them to
+  /usr/local/bin (or add build/bin to your PATH), e.g.
+    sudo cp build/bin/* /usr/local/bin/
+- Execution environments are in exe-env/XXX-env/, XXX being the protocol.
+- Go in one execution environment, then "cd run", then start a server script
+  in a terminal session and a client script in another terminal session
+  (the scripts export LD_LIBRARY_PATH=/usr/local/bin so the plugins are found).
+- Seagull is running!
+- From there, follow the documentation: http://gull.sourceforge.net/
+
+Docker (build once, run anywhere):
+- docker build -t seagull .
+- docker run --rm seagull                 # prints the command syntax
+- docker run --rm -v "$PWD:/work" -w /work seagull \
+      -conf conf.xml -scen scen.xml -dico dico.xml -log out.log
+  See the Dockerfile header for multi-arch (buildx) usage.
+
+Optional OpenCall TCAP transport (libtrans_octcap.so):
+- Requires the proprietary HP OpenCall SS7/TCAP SDK (headers plus
+  libntl/libTTL/libTTLBase). Enable with:
+    cmake -S . -B build -DSEAGULL_WITH_OCTCAP=ON -DOC_ROOT=/path/to/OpenCall
+- The SCTP, TLS and crypto transports are not wired into the CMake build;
+  they need external libraries (sctplib/socketapi, openssl dev headers) and
+  can be added as further CMake options if required.
