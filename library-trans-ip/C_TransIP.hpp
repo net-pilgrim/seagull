@@ -79,7 +79,7 @@ public:
 protected:
 
   T_SocketType    m_trans_type ;
-  bool            m_m3ua       ;  // M3UA/SCCP encapsulation over SCTP
+  T_M3uaConfig    m_m3ua       ;  // M3UA/SCCP encapsulation over SCTP
   T_SocketMap     m_socket_map ;
 
   int             m_max_fd     ;

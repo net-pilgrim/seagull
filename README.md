@@ -308,8 +308,13 @@ No proprietary SS7 stack (OpenCall) is involved — the lower layers are stubbed
 <define entity="transport" name="trans-1" file="libtrans_ip.so"
         create_function="create_cipio_instance"
         delete_function="delete_cipio_instance"
-        init-args="type=m3ua"></define>
+        init-args="type=m3ua;opc=1;dpc=2;called-ssn=8;calling-ssn=8"></define>
 ```
+
+Optional `init-args` parameters for `type=m3ua`:
+- `opc`, `dpc`: M3UA originating/destination point codes (`0`–`4294967295`; defaults `1`, `2`).
+- `ssn`: sets both SCCP called and calling SSN (`0`–`255`; default `8` / MAP).
+- `called-ssn`, `calling-ssn`: override called/calling SSN individually (`0`–`255`).
 
 Demo (two unprivileged containers, IANA M3UA port 2905):
 
@@ -318,10 +323,9 @@ cd docker/tcap-m3ua-demo
 docker compose up --build
 ```
 
-The SCCP point codes / SSN are fixed constants (nothing routes on them over a
-direct association) and the SCCP UDT length field limits a TCAP PDU to 255
-bytes — sufficient for the tcap-ip example dialogues. This is an emulation for
-lab/simulation use, not a conformant STP.
+The SCCP UDT length field limits a TCAP PDU to 255 bytes — sufficient for the
+tcap-ip example dialogues. This is an emulation for lab/simulation use, not a
+conformant STP.
 
 ---
 
@@ -355,9 +359,9 @@ Possible next steps for the SIGTRAN / TCAP simulation:
       handshake before sending DATA, so the `type=m3ua` transport can
       interoperate with a real M3UA peer or Signalling Gateway (today it goes
       straight to DATA, which only works Seagull-to-Seagull).
-- [ ] **Configurable SS7 addressing** — drive the SCCP point codes, SSN and
-      routing indicator (and OPC/DPC) from `config-param`/`init-args` instead of
-      the current fixed constants, to allow multi-endpoint routing.
+- [ ] **Extended SCCP addressing** — OPC, DPC and called/calling SSN are
+      configurable via `init-args`; SCCP routing indicator, embedded SCCP point
+      codes, Global Title (GT), and MTP3 NI/MP/SLS remain fixed.
 - [ ] **Larger TCAP PDUs** — use SCCP XUDT (or segmentation) so payloads can
       exceed the 255-byte UDT data-length limit.
 - [ ] **SCTP tuning** — expose SCTP options (streams, `SCTP_NODELAY`, multihoming)

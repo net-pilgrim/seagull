@@ -33,6 +33,7 @@
 #include "C_ProtocolBinaryFrame.hpp"
 
 #include "ReceiveMsgContext.h"
+#include "m3ua_framing.h"
 
 typedef enum _enum_socket_mode {
   E_SOCKET_TCP_MODE,
@@ -101,9 +102,9 @@ public:
 
   // M3UA/SCCP encapsulation: when on, outgoing payloads are wrapped in
   // M3UA-DATA + SCCP-UDT and incoming ones are unwrapped, so the wire is a
-  // (simulated) SIGTRAN stack carrying TCAP over SCTP. See C_Socket.cpp.
-  void                   set_m3ua_framing(bool P_on) { m_m3ua_framing = P_on ; }
-  bool                   get_m3ua_framing()          { return m_m3ua_framing ; }
+  // (simulated) SIGTRAN stack carrying TCAP over SCTP. See m3ua_framing.h.
+  void                   set_m3ua_config(const T_M3uaConfig &P_cfg) { m_m3ua = P_cfg ; }
+  const T_M3uaConfig&    get_m3ua_config() const                    { return m_m3ua ; }
 
 protected:
 
@@ -114,7 +115,7 @@ protected:
   T_SocketState       m_state       ;
   size_t              m_buffer_size ;
   bool                m_closing     ;
-  bool                m_m3ua_framing ;
+  T_M3uaConfig        m_m3ua        ;
 
   // decode process temporary
   C_ProtocolBinaryFrame  *m_protocol ;

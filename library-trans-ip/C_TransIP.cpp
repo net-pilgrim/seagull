@@ -95,7 +95,7 @@ C_TransIP::C_TransIP() {
 
   m_read_buffer_size = DEFAULT_READ_BUFFER_SIZE ;
 
-  m_m3ua = false ;
+  m_m3ua = m3ua_default_config() ;
 
   m_active = true;
 
@@ -616,9 +616,9 @@ C_Socket* C_TransIP::open (int              P_channel_id,
   }
 
   // Enable M3UA/SCCP encapsulation on the created socket (server-side accepted
-  // sockets inherit the flag from the listen socket).
-  if ((L_socket_created != NULL) && m_m3ua) {
-    L_socket_created->set_m3ua_framing(true) ;
+  // sockets inherit the config from the listen socket).
+  if ((L_socket_created != NULL) && m_m3ua.m_enabled) {
+    L_socket_created->set_m3ua_config(m_m3ua) ;
   }
 
   return (L_socket_created);
@@ -746,13 +746,22 @@ bool C_TransIP::analyze_init_string(char *P_buf) {
       L_ret = true ;
     } else if (!strcmp(L_tmp,"m3ua")) {
       // TCAP simulated over a SIGTRAN wire: SCTP transport + M3UA/SCCP framing
-      m_trans_type = E_SOCKET_SCTP_MODE ;
-      m_m3ua       = true ;
+      m_trans_type     = E_SOCKET_SCTP_MODE ;
+      m_m3ua.m_enabled = 1 ;
       L_ret = true ;
     }
   } 
 
   analyze_optional_init_string(P_buf);
+
+  if (L_ret && m_m3ua.m_enabled) {
+    if (!m3ua_parse_init_args(P_buf, &m_m3ua)) {
+      if (m_logError != NULL) {
+        LOG_ERROR("Invalid M3UA init-args (opc/dpc: 0..4294967295, ssn/called-ssn/calling-ssn: 0..255)");
+      }
+      L_ret = false ;
+    }
+  }
 
   return (L_ret);
   

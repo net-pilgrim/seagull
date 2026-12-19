@@ -11,7 +11,7 @@
     file="libtrans_ip.so"
     create_function="create_cipio_instance"
     delete_function="delete_cipio_instance"
-    init-args="type=m3ua">
+    init-args="type=m3ua;opc=2;dpc=1;called-ssn=8;calling-ssn=8">
   </define>
 
   <define entity="channel"

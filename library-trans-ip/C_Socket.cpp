@@ -51,90 +51,6 @@ void set_socket_linger(int P_onoff, int P_linger) {
 #define IPPROTO_SCTP 132
 #endif
 
-// ---------------------------------------------------------------------------
-// Minimal M3UA (RFC 4666) + SCCP (ITU UDT) encapsulation used to carry TCAP
-// over SCTP as a simulated SIGTRAN stack between two Seagull instances.
-//
-//   M3UA common header (8) : ver=1, class=1 (Transfer), type=1 (DATA), length
-//   Protocol Data param    : tag=0x0210, len, OPC, DPC, SI=3 (SCCP), NI,MP,SLS
-//   SCCP UDT               : type=0x09, class=0, 3 pointers, called/calling
-//                            party (route-on-SSN), data = TCAP
-//
-// The point codes / SSN are fixed constants: on a direct Seagull<->Seagull
-// association nothing routes on them, they only make the framing well-formed.
-// SCCP UDT carries the data length in one octet, so the TCAP payload must be
-// <= 255 bytes (true for the tcap-ip example dialogues).
-// ---------------------------------------------------------------------------
-#define M3UA_OPC 1u
-#define M3UA_DPC 2u
-#define SCCP_SSN 0x08   /* MAP */
-
-static void m3ua_put32(unsigned char *P_p, unsigned int P_v) {
-  P_p[0] = (P_v >> 24) & 0xff ; P_p[1] = (P_v >> 16) & 0xff ;
-  P_p[2] = (P_v >>  8) & 0xff ; P_p[3] =  P_v        & 0xff ;
-}
-
-// Wrap P_len TCAP bytes (<=255) into P_out (must hold P_len + 64). Returns the
-// framed length, or 0 if the payload is too large to encapsulate.
-static size_t m3ua_sccp_wrap(const unsigned char *P_tcap, size_t P_len,
-                             unsigned char *P_out) {
-  if (P_len > 255) return 0 ;
-
-  size_t L_sccp_total = 11 + 1 + P_len ;   // UDT header(11) + data-len(1) + TCAP
-  size_t L_pd_val     = 12 + L_sccp_total ; // OPC+DPC+SI+NI+MP+SLS(12) + SCCP
-  size_t L_pd_param   = 4 + L_pd_val ;      // param tag+len(4) + value
-  size_t L_total      = 8 + L_pd_param ;    // M3UA common header(8) + param
-  size_t o = 0 ;
-
-  // M3UA common header
-  P_out[o++] = 0x01 ;                        // version
-  P_out[o++] = 0x00 ;                        // reserved
-  P_out[o++] = 0x01 ;                        // message class = Transfer
-  P_out[o++] = 0x01 ;                        // message type  = DATA
-  m3ua_put32(&P_out[o], (unsigned int)L_total) ; o += 4 ;
-  // Protocol Data parameter (tag 0x0210)
-  P_out[o++] = 0x02 ; P_out[o++] = 0x10 ;
-  P_out[o++] = (unsigned char)((L_pd_param >> 8) & 0xff) ;
-  P_out[o++] = (unsigned char)( L_pd_param       & 0xff) ;
-  m3ua_put32(&P_out[o], M3UA_OPC) ; o += 4 ;
-  m3ua_put32(&P_out[o], M3UA_DPC) ; o += 4 ;
-  P_out[o++] = 0x03 ;                         // SI = SCCP
-  P_out[o++] = 0x00 ;                         // NI
-  P_out[o++] = 0x00 ;                         // MP
-  P_out[o++] = 0x00 ;                         // SLS
-  // SCCP UDT
-  P_out[o++] = 0x09 ;                         // message type = UDT
-  P_out[o++] = 0x00 ;                         // protocol class 0
-  P_out[o++] = 0x03 ;                         // ptr to called  (octet 2 -> 5)
-  P_out[o++] = 0x05 ;                         // ptr to calling (octet 3 -> 8)
-  P_out[o++] = 0x07 ;                         // ptr to data    (octet 4 -> 11)
-  P_out[o++] = 0x02 ; P_out[o++] = 0x42 ; P_out[o++] = SCCP_SSN ; // called
-  P_out[o++] = 0x02 ; P_out[o++] = 0x42 ; P_out[o++] = SCCP_SSN ; // calling
-  P_out[o++] = (unsigned char)P_len ;         // SCCP data length
-  memcpy(&P_out[o], P_tcap, P_len) ; o += P_len ;
-  return o ;
-}
-
-// Strip M3UA+SCCP from P_buf (P_len bytes). On success sets *P_tcap to the TCAP
-// start inside P_buf and returns its length; returns 0 if malformed.
-static size_t m3ua_sccp_unwrap(unsigned char *P_buf, size_t P_len,
-                               unsigned char **P_tcap) {
-  if (P_len < 12) return 0 ;
-  if (P_buf[0] != 0x01 || P_buf[2] != 0x01 || P_buf[3] != 0x01) return 0 ; // M3UA DATA
-  if (P_buf[8] != 0x02 || P_buf[9] != 0x10) return 0 ;                     // Protocol Data
-  size_t L_sccp = 24 ;                        // OPC+DPC+SI+NI+MP+SLS after param hdr
-  if (P_len < L_sccp + 5) return 0 ;
-  if (P_buf[L_sccp] != 0x09) return 0 ;                                    // UDT
-  size_t L_data_ptr_pos = L_sccp + 4 ;
-  size_t L_data_len_pos = L_data_ptr_pos + P_buf[L_data_ptr_pos] ;
-  if (L_data_len_pos >= P_len) return 0 ;
-  size_t L_tcap_len = P_buf[L_data_len_pos] ;
-  size_t L_tcap_pos = L_data_len_pos + 1 ;
-  if (L_tcap_pos + L_tcap_len > P_len) return 0 ;
-  *P_tcap = &P_buf[L_tcap_pos] ;
-  return L_tcap_len ;
-}
-
 int C_Socket::get_prototype() {
   int L_ret ;
 
@@ -181,8 +97,8 @@ size_t C_SocketWithData::send_buffer(unsigned char     *P_data,
 
   // Encapsulate the outgoing payload in M3UA-DATA / SCCP-UDT when enabled.
   unsigned char L_m3ua_buf[8192] ;
-  if (m_m3ua_framing && (P_size + 64) <= sizeof(L_m3ua_buf)) {
-    size_t L_flen = m3ua_sccp_wrap(P_data, P_size, L_m3ua_buf) ;
+  if (m_m3ua.m_enabled && (P_size + 64) <= sizeof(L_m3ua_buf)) {
+    size_t L_flen = m3ua_sccp_wrap(P_data, P_size, L_m3ua_buf, &m_m3ua) ;
     if (L_flen > 0) {
       P_data = L_m3ua_buf ;
       P_size = L_flen ;
@@ -277,7 +193,7 @@ C_Socket::C_Socket(C_Socket &P_Socket) {
   m_buffer_size = P_Socket.m_buffer_size ;
   m_protocol = P_Socket.m_protocol ;
   m_closing = P_Socket.m_closing ;
-  m_m3ua_framing = P_Socket.m_m3ua_framing ;
+  m_m3ua = P_Socket.m_m3ua ;
 }
 
 C_Socket::C_Socket(int P_channel_id) {
@@ -289,7 +205,7 @@ C_Socket::C_Socket(int P_channel_id) {
    m_channel_id = P_channel_id ;
    m_state = E_SOCKET_STATE_NOT_READY ;
    m_closing = false ;
-   m_m3ua_framing = false ;
+   m_m3ua = m3ua_default_config() ;
 }
 
 C_Socket::C_Socket(T_SocketType P_type, 
@@ -306,7 +222,7 @@ C_Socket::C_Socket(T_SocketType P_type,
   m_channel_id = P_channel_id ;
   m_state = E_SOCKET_STATE_NOT_READY ;
   m_closing = false ;
-   m_m3ua_framing = false ;
+  m_m3ua = m3ua_default_config() ;
 }
 
 C_Socket::C_Socket(T_SocketType P_type, 
@@ -319,7 +235,7 @@ C_Socket::C_Socket(T_SocketType P_type,
   m_channel_id = P_channel_id ;
   m_state = E_SOCKET_STATE_NOT_READY ;
   m_closing = false ;
-   m_m3ua_framing = false ;
+  m_m3ua = m3ua_default_config() ;
 }
 
 bool C_Socket::closing() {
@@ -619,7 +535,7 @@ C_SocketServer::C_SocketServer(C_SocketListen *P_listen,
   m_listen_sock = P_listen ;
   m_source_udp_addr_info = NULL ;
   m_type = m_listen_sock->get_trans_type();
-  m_m3ua_framing = m_listen_sock->get_m3ua_framing();
+  m_m3ua = m_listen_sock->get_m3ua_config();
 }
 
 C_SocketServer::C_SocketServer(T_SocketType P_type, 
@@ -908,7 +824,7 @@ C_Socket* C_SocketWithData::process_fd_ready(fd_set *P_rSet,
 
     // Strip the M3UA/SCCP encapsulation before the payload reaches the decoder.
     // (SCTP preserves message boundaries, so one read == one M3UA DATA message.)
-    if (m_m3ua_framing && L_rc > 0) {
+    if (m_m3ua.m_enabled && L_rc > 0) {
       unsigned char *L_tcap = NULL ;
       size_t L_tlen = m3ua_sccp_unwrap((unsigned char*)m_read_buf,
                                        (size_t)L_rc, &L_tcap) ;
