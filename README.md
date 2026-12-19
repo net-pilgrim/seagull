@@ -388,10 +388,9 @@ Nice to have, unrelated to SIGTRAN:
       change. Two things to get right: sibling order is significant and sibling
       names repeat, so the body must be a *sequence of single-key maps* rather
       than a mapping; and YAML has no attribute/child distinction, so children
-      need an explicit key (e.g. `body:`). Use libyaml (C, MIT) rather than
-      yaml-cpp, which needs C++11 while this tree builds as `-std=gnu++98`.
-      Best done additively behind `SEAGULL_WITH_YAML`, with a converter for the
-      121 bundled example files, so XML keeps working.
+      need an explicit key (e.g. `body:`). Best done additively behind
+      `SEAGULL_WITH_YAML`, with a converter for the 121 bundled example files,
+      so XML keeps working.
 - [x] **Fix the `check-value` look-ahead/look-back branching** — widened
       `T_exeCode` with `E_EXE_MIN`/`E_EXE_MAX` sentinels, fixed `E_EXE_ERR_BRANCH_EXP`
       handling and bounds checking in `C_Scenario`, and added an end-to-end

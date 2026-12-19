@@ -24,7 +24,7 @@
 
 typedef enum _enum_exe_code {
   // Widen the enum range to full signed int so check-value look_back (0 - n)
-  // and look_ahead (20 + n) return values are well-defined in C++98.
+  // and look_ahead (20 + n) return values are well-defined in C++.
   E_EXE_MIN = INT_MIN,
   E_EXE_NOERROR = 0,
   

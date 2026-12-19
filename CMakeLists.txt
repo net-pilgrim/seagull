@@ -39,7 +39,7 @@ add_library(seagull_compat INTERFACE)
 # de-duplicates the repeated -include flags and the header names leak in as
 # bare source files.
 target_compile_options(seagull_compat INTERFACE
-  -std=gnu++98 -fPIC -Wall -Wno-error
+  -std=gnu++11 -fPIC -Wall -Wno-error
   # Modern libstdc++/glibc no longer pull these in transitively:
   "SHELL:-include stdio.h"
   "SHELL:-include stdlib.h"
@@ -50,12 +50,9 @@ target_compile_options(seagull_compat INTERFACE
   "SHELL:-include unistd.h"
   "SHELL:-include cstddef")
 
-# -fpermissive is a GCC-only spelling; clang rejects it outright. The code it
-# lets through is mostly string-literal-to-char* conversion, which clang
-# diagnoses under its own warning name.
-if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
-  target_compile_options(seagull_compat INTERFACE -fpermissive)
-elseif(CMAKE_CXX_COMPILER_ID MATCHES "Clang")
+# Legacy 2006 code passes string literals to char* parameters; GCC treats this
+# as a warning under -Wno-error, while clang diagnoses it under its own names.
+if(CMAKE_CXX_COMPILER_ID MATCHES "Clang")
   target_compile_options(seagull_compat INTERFACE
     -Wno-writable-strings -Wno-deprecated-writable-strings)
 endif()
