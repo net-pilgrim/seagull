@@ -1,0 +1,104 @@
+scenario:
+  name: Simple Radius Accouting Client scenario
+  body:
+  - counter:
+    - counterdef:
+        name: session-counter
+        init: 0
+    - counterdef:
+        name: identifier-counter
+        init: 0
+  - traffic:
+    - send:
+        channel: trans-ip-v4
+        body:
+        - action:
+          - inc-counter:
+              name: session-counter
+          - inc-counter:
+              name: identifier-counter
+          - set-value:
+              name: Acct-Session-Id
+              format: $(session-counter)
+          - set-value:
+              name: Identifier
+              format: $(identifier-counter)
+          - restore-from-external:
+              field: 0
+              entity: Authenticator
+        - Message:
+            name: Accounting-Request
+            body:
+            - Attribute:
+                name: Acct-Session-Id
+                value: value_is_replaced
+            - Attribute:
+                name: Acct-Status-Type
+                value: 1
+            - Attribute:
+                name: NAS-Identifier
+                value: ims.hpintelco.org
+        - action:
+          - store:
+              name: ACCT_SES_ID
+              entity: Acct-Session-Id
+          - start-timer:
+    - receive:
+        channel: trans-ip-v4
+        body:
+        - action:
+          - stop-timer:
+        - Message:
+            name: Accounting-Response
+            body:
+            - Attribute:
+                name: Acct-Session-Id
+                value: na
+            - Attribute:
+                name: Acct-Status-Type
+                value: 1
+    - wait-ms:
+        value: 500
+    - send:
+        channel: trans-ip-v4
+        body:
+        - action:
+          - inc-counter:
+              name: identifier-counter
+          - set-value:
+              name: Identifier
+              format: $(identifier-counter)
+          - restore-from-external:
+              field: 1
+              entity: Authenticator
+          - restore:
+              name: ACCT_SES_ID
+              entity: Acct-Session-Id
+        - Message:
+            name: Accounting-Request
+            body:
+            - Attribute:
+                name: Acct-Session-Id
+                value: value_is_replaced
+            - Attribute:
+                name: Acct-Status-Type
+                value: 2
+            - Attribute:
+                name: NAS-Identifier
+                value: ims.hpintelco.org
+        - action:
+          - start-timer:
+    - receive:
+        channel: trans-ip-v4
+        body:
+        - action:
+          - stop-timer:
+        - Message:
+            name: Accounting-Response
+            body:
+            - Attribute:
+                name: Acct-Session-Id
+                value: na
+            - Attribute:
+                name: Acct-Status-Type
+                value: 2

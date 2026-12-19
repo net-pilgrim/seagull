@@ -1,0 +1,131 @@
+scenario:
+- traffic:
+  - receive:
+      channel: channel-1
+      body:
+      - message:
+        - CDATA: |-
+            !/1 [16.16.88.188]:55554
+                           T=18571
+        - CDATA: |-
+            C=${A=${M{TS{SI=iv,BF=off},
+                           ST=1{O{MO=sr,RV=off,RG=off},
+                             R{m=audio 49152 RTP/AVP 3 97 98 8 0 101
+                               c=IN IP4 16.16.214.175
+                               a=rtpmap:3 GSM/8000
+                               a=rtpmap:97 iLBC/8000
+                               a=rtpmap:98 iLBC/8000
+                               a=fmtp:98 mode=20
+                               a=rtpmap:8 PCMA/8000
+                               a=rtpmap:0 PCMU/8000
+                               a=rtpmap:101 telephone-event/8000
+                               a=fmtp:101 0-11,16
+                             }}}}}}
+      - action:
+        - store:
+            name: TID
+            entity: transaction-id
+            body:
+            - regexp:
+                name: t-id
+                expr: '[Tt][[:space:]]*[=][[:space:]]*([0-9]+)'
+                nbexpr: 2
+                subexpr: 1
+  - send:
+      channel: channel-1
+      body:
+      - action:
+        - restore:
+            name: TID
+            entity: transaction-id
+      - message:
+        - CDATA: |-
+            MEGACO/1 [16.16.88.188]:55555
+                            Reply=18571
+        - CDATA: |-
+            Context=1{Add=T1{Media{TerminationState{ServiceStates=inservice,Buffer=off},
+                      Stream=1{LocalControl{Mode=sendreceive,ReservedValue=off,ReservedGroup=off},
+                      Local{
+                        v=0
+                        o=user 0 0 IN IP4 16.16.88.188
+                        s=-
+                        t=0 0
+                        m=audio 3436 RTP/AVP 8 0 101
+                        c=IN IP4 16.16.88.188
+                        a=rtpmap:8 PCMA/8000/1
+                        a=rtpmap:0 PCMU/8000/1
+                        a=rtpmap:101 telephone-event/8000/1
+                      },
+                      Remote{
+                        v=0
+                        o=user 0 0 IN IP4 16.16.88.188
+                        s=-
+                        t=0 0
+                        m=audio 49152 RTP/AVP 3 97 98 8 0 101
+                        c=IN IP4 16.16.214.175
+                        a=rtpmap:3 GSM/8000
+                        a=rtpmap:97 iLBC/8000
+                        a=rtpmap:98 iLBC/8000
+                        a=fmtp:98 mode=20
+                        a=rtpmap:8 PCMA/8000
+                        a=rtpmap:0 PCMU/8000
+                        a=rtpmap:101 telephone-event/8000
+                        a=fmtp:101 0-11,16
+                      }}}}}}
+  - receive:
+      channel: channel-1
+      body:
+      - message:
+        - CDATA: "!/1 [16.16.88.188]:55554 \n                TransactionResponseAck"
+        - CDATA: 18571}
+  - receive:
+      channel: channel-1
+      body:
+      - message:
+        - CDATA: |-
+            !/1 [16.16.88.188]:55554
+                           Transaction=18572
+        - CDATA: |-
+            C=1{MF=T1
+                            {SG{aasdc/play
+                            {an="sid=<file://home/ocmpadm/tests_tools.d/prompts.d/welcome.wav>"}
+                          },
+                          E=100{g/sc}}}}
+  - receive:
+      channel: channel-1
+      body:
+      - message:
+        - CDATA: |-
+            !/1 [16.16.88.188]:55554
+                           Transaction=18572
+        - CDATA: C=1{S=T1}}
+      - action:
+        - store:
+            name: TID
+            entity: transaction-id
+            body:
+            - regexp:
+                name: t-id
+                expr: '[Tt][Rr][Aa][Nn][Ss][Aa][Cc][Tt][Ii][Oo][Nn][[:space:]]*[=][[:space:]]*([0-9]+)'
+                nbexpr: 2
+                subexpr: 1
+  - send:
+      channel: channel-1
+      body:
+      - action:
+        - restore:
+            name: TID
+            entity: transaction-id
+      - message:
+        - CDATA: |-
+            MEGACO/1 [16.16.88.188]:55555
+                           Reply=18572
+        - CDATA: Context=1{Subtract=T1}}
+  - receive:
+      channel: channel-1
+      body:
+      - message:
+        - CDATA: |-
+            !/1 [16.16.88.188]:55554
+                           TransactionResponseAck
+        - CDATA: 18572}

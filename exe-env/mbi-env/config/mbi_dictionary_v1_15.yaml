@@ -1,0 +1,922 @@
+protocol:
+  name: MBI Protocol - v1.15
+  type: binary
+  length: header-excluded
+  body:
+  - types:
+    - typedef:
+        name: Char
+        type: signed
+        size: 1
+        unit: octet
+    - typedef:
+        name: Short
+        type: signed
+        size: 2
+        unit: octet
+    - typedef:
+        name: Integer
+        type: signed
+        size: 4
+        unit: octet
+    - typedef:
+        name: TimeStamp
+        type: number
+        size: 4
+        unit: octet
+    - typedef:
+        name: String
+        type: string
+        unit: octet
+    - typedef:
+        name: Unsigned32
+        type: number
+        size: 4
+        unit: octet
+  - external-method:
+    - defmethod:
+        name: time
+        param: lib=lib_generalmethods.so;function=sys_time_ms
+  - header:
+      name: MBIMessage
+      length: msgLength
+      type: msg_type
+      body:
+      - fielddef:
+          name: msgTag
+          size: 2
+          unit: octet
+      - fielddef:
+          name: msgLength
+          size: 2
+          unit: octet
+  - body:
+    - header:
+        name: TLV
+        length: lengthContent
+        type: tag
+        body:
+        - fielddef:
+            name: tag
+            size: 2
+            unit: octet
+        - fielddef:
+            name: lengthContent
+            size: 2
+            unit: octet
+  - dictionary:
+    - TLV:
+      - define:
+          name: announcement_mask
+          type: Unsigned32
+          body:
+          - setfield:
+              name: tag
+              value: 0x0301
+      - define:
+          name: balance
+          type: Integer
+          body:
+          - setfield:
+              name: tag
+              value: 0x0302
+      - define:
+          name: balance_precision
+          type: Char
+          body:
+          - setfield:
+              name: tag
+              value: 0x0103
+      - define:
+          name: balance_type
+          type: Short
+          body:
+          - setfield:
+              name: tag
+              value: 0x0204
+      - define:
+          name: call_attempt_time
+          type: TimeStamp
+          body:
+          - setfield:
+              name: tag
+              value: 0x0405
+      - define:
+          name: call_connected_time
+          type: TimeStamp
+          body:
+          - setfield:
+              name: tag
+              value: 0x0406
+      - define:
+          name: called_number
+          type: String
+          body:
+          - setfield:
+              name: tag
+              value: 0x0507
+      - define:
+          name: called_number_nature
+          type: Char
+          body:
+          - setfield:
+              name: tag
+              value: 0x0125
+      - define:
+          name: called_number_NAI
+          type: Char
+          body:
+          - setfield:
+              name: tag
+              value: 0x0133
+      - define:
+          name: called_number_NPI
+          type: Char
+          body:
+          - setfield:
+              name: tag
+              value: 0x0134
+      - define:
+          name: calling_number
+          type: String
+          body:
+          - setfield:
+              name: tag
+              value: 0x0508
+      - define:
+          name: calling_number_nature
+          type: Char
+          body:
+          - setfield:
+              name: tag
+              value: 0x0126
+      - define:
+          name: calling_number_NAI
+          type: Char
+          body:
+          - setfield:
+              name: tag
+              value: 0x0135
+      - define:
+          name: calling_number_NPI
+          type: Char
+          body:
+          - setfield:
+              name: tag
+              value: 0x0136
+      - define:
+          name: calling_party_category
+          type: Char
+          body:
+          - setfield:
+              name: tag
+              value: 0x0109
+      - define:
+          name: original_dialed_number
+          type: String
+          body:
+          - setfield:
+              name: tag
+              value: 0x0529
+      - define:
+          name: carrier_id
+          type: Integer
+          body:
+          - setfield:
+              name: tag
+              value: 0x030A
+      - define:
+          name: location_info
+          type: String
+          body:
+          - setfield:
+              name: tag
+              value: 0x050B
+      - define:
+          name: location_info_format
+          type: Char
+          body:
+          - setfield:
+              name: tag
+              value: 0x010C
+      - define:
+          name: location_info_MCC
+          type: String
+          body:
+          - setfield:
+              name: tag
+              value: 0x052D
+      - define:
+          name: location_info_MNC
+          type: String
+          body:
+          - setfield:
+              name: tag
+              value: 0x052E
+      - define:
+          name: location_info_LAC
+          type: Short
+          body:
+          - setfield:
+              name: tag
+              value: 0x0227
+      - define:
+          name: location_info_CI
+          type: Short
+          body:
+          - setfield:
+              name: tag
+              value: 0x0228
+      - define:
+          name: CDR_number
+          type: String
+          body:
+          - setfield:
+              name: tag
+              value: 0x050D
+      - define:
+          name: duplicate_flag
+          type: Char
+          body:
+          - setfield:
+              name: tag
+              value: 0x010E
+      - define:
+          name: elapsed_time
+          type: TimeStamp
+          body:
+          - setfield:
+              name: tag
+              value: 0x040F
+      - define:
+          name: end_reason
+          type: Char
+          body:
+          - setfield:
+              name: tag
+              value: 0x0110
+      - define:
+          name: error_code
+          type: Char
+          body:
+          - setfield:
+              name: tag
+              value: 0x0111
+      - define:
+          name: expiry_day_rem
+          type: Short
+          body:
+          - setfield:
+              name: tag
+              value: 0x0212
+      - define:
+          name: free_call
+          type: Char
+          body:
+          - setfield:
+              name: tag
+              value: 0x0113
+      - define:
+          name: last_token
+          type: Char
+          body:
+          - setfield:
+              name: tag
+              value: 0x0114
+      - define:
+          name: MSC_address
+          type: String
+          body:
+          - setfield:
+              name: tag
+              value: 0x0515
+      - define:
+          name: msg_type
+          type: Char
+          body:
+          - setfield:
+              name: tag
+              value: 0x0116
+      - define:
+          name: number_trace
+          type: Char
+          body:
+          - setfield:
+              name: tag
+              value: 0x0117
+      - define:
+          name: protocol_version
+          type: String
+          body:
+          - setfield:
+              name: tag
+              value: 0x0518
+      - define:
+          name: redirecting_party
+          type: String
+          body:
+          - setfield:
+              name: tag
+              value: 0x0519
+      - define:
+          name: redirecting_party_nature
+          type: Char
+          body:
+          - setfield:
+              name: tag
+              value: 0x011A
+      - define:
+          name: redirecting_party_NAI
+          type: Char
+          body:
+          - setfield:
+              name: tag
+              value: 0x0137
+      - define:
+          name: redirecting_party_NPI
+          type: Char
+          body:
+          - setfield:
+              name: tag
+              value: 0x0138
+      - define:
+          name: routing_info
+          type: String
+          body:
+          - setfield:
+              name: tag
+              value: 0x052B
+      - define:
+          name: routing_info_nature
+          type: Integer
+          body:
+          - setfield:
+              name: tag
+              value: 0x032C
+      - define:
+          name: routing_info_NAI
+          type: Char
+          body:
+          - setfield:
+              name: tag
+              value: 0x012F
+      - define:
+          name: routing_info_NPI
+          type: Char
+          body:
+          - setfield:
+              name: tag
+              value: 0x0130
+      - define:
+          name: scp_name
+          type: String
+          body:
+          - setfield:
+              name: tag
+              value: 0x051B
+      - define:
+          name: sequence_nb
+          type: Integer
+          body:
+          - setfield:
+              name: tag
+              value: 0x031C
+      - define:
+          name: service_type
+          type: Char
+          body:
+          - setfield:
+              name: tag
+              value: 0x011D
+      - define:
+          name: subscriber_id
+          type: String
+          body:
+          - setfield:
+              name: tag
+              value: 0x051E
+      - define:
+          name: subscriber_language
+          type: Char
+          body:
+          - setfield:
+              name: tag
+              value: 0x011F
+      - define:
+          name: subscriber_nature
+          type: Char
+          body:
+          - setfield:
+              name: tag
+              value: 0x0120
+      - define:
+          name: subscriber_NAI
+          type: Char
+          body:
+          - setfield:
+              name: tag
+              value: 0x0139
+      - define:
+          name: subscriber_NPI
+          type: Char
+          body:
+          - setfield:
+              name: tag
+              value: 0x013A
+      - define:
+          name: vlr_number
+          type: String
+          body:
+          - setfield:
+              name: tag
+              value: 0x0521
+      - define:
+          name: vlr_number_NAI
+          type: Char
+          body:
+          - setfield:
+              name: tag
+              value: 0x013B
+      - define:
+          name: vlr_number_NPI
+          type: Char
+          body:
+          - setfield:
+              name: tag
+              value: 0x013C
+      - define:
+          name: time_zone_offset_network
+          type: Char
+          body:
+          - setfield:
+              name: tag
+              value: 0x0122
+      - define:
+          name: time_zone_offset_local
+          type: Char
+          body:
+          - setfield:
+              name: tag
+              value: 0x0144
+      - define:
+          name: token_type
+          type: Char
+          body:
+          - setfield:
+              name: tag
+              value: 0x0123
+      - define:
+          name: token
+          type: Integer
+          body:
+          - setfield:
+              name: tag
+              value: 0x0324
+      - define:
+          name: server_data
+          type: String
+          body:
+          - setfield:
+              name: tag
+              value: 0x052A
+      - define:
+          name: subscriber_message
+          type: String
+          body:
+          - setfield:
+              name: tag
+              value: 0x0531
+      - define:
+          name: subscriber_message_usage
+          type: Char
+          body:
+          - setfield:
+              name: tag
+              value: 0x0132
+      - define:
+          name: token_volume
+          type: Integer
+          body:
+          - setfield:
+              name: tag
+              value: 0x033F
+      - define:
+          name: token_volume_unit
+          type: Char
+          body:
+          - setfield:
+              name: tag
+              value: 0x0140
+      - define:
+          name: APN
+          type: String
+          body:
+          - setfield:
+              name: tag
+              value: 0x0544
+      - define:
+          name: change_of_position_ind
+          type: Char
+          body:
+          - setfield:
+              name: tag
+              value: 0x0145
+      - define:
+          name: Charging_id
+          type: String
+          body:
+          - setfield:
+              name: tag
+              value: 0x0546
+      - define:
+          name: GGSN_address
+          type: String
+          body:
+          - setfield:
+              name: tag
+              value: 0x0547
+      - define:
+          name: GGSN_address_type
+          type: Char
+          body:
+          - setfield:
+              name: tag
+              value: 0x0148
+      - define:
+          name: GPRS_scenario
+          type: Char
+          body:
+          - setfield:
+              name: tag
+              value: 0x0149
+      - define:
+          name: last_token_volume
+          type: Char
+          body:
+          - setfield:
+              name: tag
+              value: 0x014A
+      - define:
+          name: new_APN_address
+          type: Char
+          body:
+          - setfield:
+              name: tag
+              value: 0x014B
+      - define:
+          name: SGSN_address
+          type: String
+          body:
+          - setfield:
+              name: tag
+              value: 0x054C
+      - define:
+          name: specific_call_type
+          type: Char
+          body:
+          - setfield:
+              name: tag
+              value: 0x014D
+      - define:
+          name: client_data
+          type: String
+          body:
+          - setfield:
+              name: tag
+              value: 0x054E
+      - define:
+          name: subscriber_imei
+          type: String
+          body:
+          - setfield:
+              name: tag
+              value: 0x054F
+      - define:
+          name: MSC_id
+          type: Integer
+          body:
+          - setfield:
+              name: tag
+              value: 0x0350
+      - define:
+          name: quantity
+          type: Integer
+          body:
+          - setfield:
+              name: tag
+              value: 0x033D
+      - define:
+          name: quantity_unit
+          type: Char
+          body:
+          - setfield:
+              name: tag
+              value: 0x013E
+      - define:
+          name: data_size
+          type: Integer
+          body:
+          - setfield:
+              name: tag
+              value: 0x0351
+      - define:
+          name: data_size_unit
+          type: Char
+          body:
+          - setfield:
+              name: tag
+              value: 0x0152
+      - define:
+          name: service_class
+          type: String
+          body:
+          - setfield:
+              name: tag
+              value: 0x0553
+      - define:
+          name: service_id
+          type: Integer
+          body:
+          - setfield:
+              name: tag
+              value: 0x0354
+      - define:
+          name: service_group
+          type: Integer
+          body:
+          - setfield:
+              name: tag
+              value: 0x0355
+      - define:
+          name: tariff_code
+          type: String
+          body:
+          - setfield:
+              name: tag
+              value: 0x0543
+      - define:
+          name: SGSN_address_type
+          type: Char
+          body:
+          - setfield:
+              name: tag
+              value: 0x0156
+      - define:
+          name: charging_info
+          type: String
+          body:
+          - setfield:
+              name: tag
+              value: 0x0558
+      - define:
+          name: high_layer_compatibility
+          type: String
+          body:
+          - setfield:
+              name: tag
+              value: 0x0559
+      - define:
+          name: additional_calling_party_number
+          type: String
+          body:
+          - setfield:
+              name: tag
+              value: 0x055A
+      - define:
+          name: additional_calling_party_number_NAI
+          type: Char
+          body:
+          - setfield:
+              name: tag
+              value: 0x015B
+      - define:
+          name: additional_calling_party_number_NPI
+          type: Char
+          body:
+          - setfield:
+              name: tag
+              value: 0x015C
+      - define:
+          name: bearer_capability
+          type: String
+          body:
+          - setfield:
+              name: tag
+              value: 0x055D
+      - define:
+          name: bearer_capability2
+          type: String
+          body:
+          - setfield:
+              name: tag
+              value: 0x055E
+      - define:
+          name: tele_service_code
+          type: Char
+          body:
+          - setfield:
+              name: tag
+              value: 0x015F
+      - define:
+          name: TeleServiceCode2
+          type: Char
+          body:
+          - setfield:
+              name: tag
+              value: 0x0160
+      - define:
+          name: bearer_service_code
+          type: Char
+          body:
+          - setfield:
+              name: tag
+              value: 0x0161
+      - define:
+          name: BearerServiceCode2
+          type: Char
+          body:
+          - setfield:
+              name: tag
+              value: 0x0162
+      - define:
+          name: IN_service_indicator
+          type: Integer
+          body:
+          - setfield:
+              name: tag
+              value: 0x0363
+      - define:
+          name: other_party_vlr_number
+          type: String
+          body:
+          - setfield:
+              name: tag
+              value: 0x0564
+      - define:
+          name: other_party_CellId_or_SAI
+          type: String
+          body:
+          - setfield:
+              name: tag
+              value: 0x0565
+      - define:
+          name: other_party_LAI
+          type: String
+          body:
+          - setfield:
+              name: tag
+              value: 0x0566
+      - define:
+          name: redirection_information
+          type: String
+          body:
+          - setfield:
+              name: tag
+              value: 0x0567
+      - define:
+          name: Called_IMEI
+          type: String
+          body:
+          - setfield:
+              name: tag
+              value: 0x0568
+      - define:
+          name: event_type
+          type: Char
+          body:
+          - setfield:
+              name: tag
+              value: 0x0169
+      - define:
+          name: call_reference_nb
+          type: String
+          body:
+          - setfield:
+              name: tag
+              value: 0x056A
+      - define:
+          name: classMark2
+          type: String
+          body:
+          - setfield:
+              name: tag
+              value: 0x056B
+      - define:
+          name: SMSC_address
+          type: String
+          body:
+          - setfield:
+              name: tag
+              value: 0x056C
+    - MBIMessage:
+        session-id: CDR_number
+        out-of-session-id: scp_name
+        body:
+        - define:
+            name: StartUp_req
+            body:
+            - setfield:
+                name: msgTag
+                value: 0xFFFF
+            - TLV:
+                name: msg_type
+                value: 0x01
+        - define:
+            name: StartUp_response
+            body:
+            - setfield:
+                name: msgTag
+                value: 0xFFFF
+            - TLV:
+                name: msg_type
+                value: 0x02
+        - define:
+            name: ShutDown_req
+            body:
+            - setfield:
+                name: msgTag
+                value: 0xFFFF
+            - TLV:
+                name: msg_type
+                value: 0x03
+        - define:
+            name: ShutDown_response
+            body:
+            - setfield:
+                name: msgTag
+                value: 0xFFFF
+            - TLV:
+                name: msg_type
+                value: 0x04
+        - define:
+            name: KeepAlive_req
+            body:
+            - setfield:
+                name: msgTag
+                value: 0xFFFF
+            - TLV:
+                name: msg_type
+                value: 0x05
+        - define:
+            name: KeepAlive_response
+            body:
+            - setfield:
+                name: msgTag
+                value: 0xFFFF
+            - TLV:
+                name: msg_type
+                value: 0x06
+        - define:
+            name: Authorize_req
+            body:
+            - setfield:
+                name: msgTag
+                value: 0xFFFF
+            - TLV:
+                name: msg_type
+                value: 0x07
+        - define:
+            name: Authorize_conf
+            body:
+            - setfield:
+                name: msgTag
+                value: 0xFFFF
+            - TLV:
+                name: msg_type
+                value: 0x08
+        - define:
+            name: Authorize_reject
+            body:
+            - setfield:
+                name: msgTag
+                value: 0xFFFF
+            - TLV:
+                name: msg_type
+                value: 0x09
+        - define:
+            name: Re_Authorize_req
+            body:
+            - setfield:
+                name: msgTag
+                value: 0xFFFF
+            - TLV:
+                name: msg_type
+                value: 0x0A
+        - define:
+            name: End_req
+            body:
+            - setfield:
+                name: msgTag
+                value: 0xFFFF
+            - TLV:
+                name: msg_type
+                value: 0x0B
+        - define:
+            name: End_ack
+            body:
+            - setfield:
+                name: msgTag
+                value: 0xFFFF
+            - TLV:
+                name: msg_type
+                value: 0x0C

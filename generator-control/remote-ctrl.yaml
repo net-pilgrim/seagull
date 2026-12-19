@@ -1,0 +1,71 @@
+protocol:
+  name: cmd-seagull-protocol
+  type: text
+  field-separator: "\r\n"
+  body-separator: "\r\n"
+  body:
+  - configuration-parameters:
+  - types:
+  - body-method:
+    - defmethod:
+        name: body-with-content-length
+        method: length
+        param: content-length
+        default: yes
+  - header:
+      name: command
+      type: type
+      body:
+      - fielddef:
+          name: type
+          body:
+          - regexp:
+              name: request-type
+              expr: '[[:space:]]*([^ ]+)[[:space:]]+[^ ]+[[:space:]]+HTTP\/1\.1[[:space:]]*$'
+              nbexpr: 2
+              line: 0
+              subexpr: 1
+          - regexp:
+              name: request-param
+              expr: '[[:space:]]*([^ ]+)[[:space:]]+([^ ]+)[[:space:]]+HTTP\/1\.1[[:space:]]*$'
+              nbexpr: 3
+              line: 0
+              subexpr: 2
+          - regexp:
+              name: answer-type
+              expr: HTTP\/1\.1[[:space:]]+([0-9]+)[[:space:]]+
+              nbexpr: 2
+              line: 0
+              subexpr: 1
+      - fielddef:
+          name: uri
+          body:
+          - regexp:
+              name: request-param
+              expr: '[[:space:]]*([^ ]+)[[:space:]]+([^ ]+)[[:space:]]+HTTP\/1\.1[[:space:]]*$'
+              nbexpr: 3
+              line: 0
+              subexpr: 2
+      - fielddef:
+          name: content-length
+          format: "content-length: $(field-value)\r\n"
+          body:
+          - regexp:
+              name: cl
+              expr: "[Cc][Oo][Nn][Tt][Ee][Nn][Tt]-[Ll][Ee][Nn][Gg][Tt][Hh][ \t]*:[ \t]*([!-}]*).*$"
+              nbexpr: 2
+              subexpr: 1
+  - body:
+      name: data
+      type: data-type
+  - dictionary:
+      session-method: open-id
+      body:
+      - command:
+          name: PUT
+      - command:
+          name: GET
+      - command:
+          name: 200
+      - command:
+          name: 400

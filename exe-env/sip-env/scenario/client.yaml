@@ -1,0 +1,176 @@
+scenario:
+- counter:
+  - counterdef:
+      name: callid-counter
+      init: 0
+- traffic:
+  - send:
+      channel: channel-1
+      body:
+      - action:
+        - inc-counter:
+            name: callid-counter
+        - set-value:
+            name: call-id
+            format: $(callid-counter)@255.255.255.255
+        - restore-from-external:
+            field: 1
+            entity: call-id-addr
+        - store:
+            name: local_ip
+            entity: call-id-addr
+        - set-value:
+            name: via
+            format: SIP/2.0/UDP 255.255.255.255
+        - restore:
+            name: local_ip
+            entity: via-addr
+        - restore-from-external:
+            field: 4
+            entity: via-transport
+        - set-value:
+            name: from
+            format: seagull <sip:seagull@255.255.255.255>;tag=1
+        - restore-from-external:
+            field: 0
+            entity: from-name
+        - store:
+            name: local_name
+            entity: from-name
+        - restore:
+            name: local_ip
+            entity: from-addr
+        - set-value:
+            name: to
+            format: sut <sip:service@255.255.255.255:5060>
+        - restore-from-external:
+            field: 2
+            entity: to-name
+        - restore-from-external:
+            field: 3
+            entity: to-addr
+        - restore:
+            name: local_name
+            entity: invite-name
+        - restore:
+            name: local_ip
+            entity: invite-addr
+      - message:
+        - CDATA: |-
+            INVITE sip:schooler@cs.caltech.edu SIP/2.0
+                     Via: SIP/2.0/UDP north.east.isi.edu
+                     From: Mark Handley <sip:mjh@isi.edu>
+                     To: Eve Schooler <sip:schooler@caltech.edu>
+                     Call-ID: 2963313058@north.east.isi.edu
+                     CSeq: 1 INVITE
+                     Subject: SIP will be discussed, too
+                     Content-Type: application/sdp
+                     Content-Length: 187
+        - CDATA: "v=0\n              o=user1 53655765 2353687637 IN IP4 155.208.221.173\n              s=Mbone Audio\n              i=Discussion of Mbone Engineering Issues\n              e=mbone@somewhere.com\n              c=IN IP4 155.208.221.173\n              t=0 0\n              m=audio 3456 RTP/AVP 0\n\t      a=rtpmap:0 PCMU/8000"
+      - action:
+        - store:
+            name: SID
+            entity: call-id
+        - store:
+            name: VIA
+            entity: via
+        - store:
+            name: FROM
+            entity: from
+        - store:
+            name: TO
+            entity: to
+  - receive:
+      channel: channel-1
+      body:
+      - message:
+        - CDATA: |-
+            SIP/2.0 180 Ringing
+                     Via: SIP/2.0/UDP north.east.isi.edu
+                     From: Mark Handley <sip:mjh@isi.edu>
+                     To: Eve Schooler <sip:schooler@caltech.edu> ;tag=9883472
+                     Call-ID: 2963313058@north.east.isi.edu
+                     CSeq: 1 INVITE
+  - receive:
+      channel: channel-1
+      body:
+      - message:
+        - CDATA: |-
+            SIP/2.0 200 OK
+                          Via: SIP/2.0/UDP north.east.isi.edu
+                          From: Mark Handley <sip:mjh@isi.edu>
+                          To: Eve Schooler <sip:schooler@caltech.edu> ;tag=9883472
+                          Call-ID: 2963313058@north.east.isi.edu
+                          CSeq: 1 INVITE
+                          Contact: sip:es@jove.cs.caltech.edu
+  - send:
+      channel: channel-1
+      body:
+      - action:
+        - restore:
+            name: SID
+            entity: call-id
+        - restore:
+            name: VIA
+            entity: via
+        - restore:
+            name: FROM
+            entity: from
+        - restore:
+            name: TO
+            entity: to
+        - restore:
+            name: local_name
+            entity: ack-name
+        - restore:
+            name: local_ip
+            entity: ack-addr
+      - message:
+        - CDATA: |-
+            ACK sip:es@jove.cs.caltech.edu SIP/2.0
+                     Via: SIP/2.0/UDP north.east.isi.edu
+                     From: Mark Handley <sip:mjh@isi.edu>
+                     To: Eve Schooler <sip:schooler@caltech.edu> ;tag=9883472
+                     Call-ID: 2963313058@north.east.isi.edu
+                     CSeq: 1 ACK
+  - send:
+      channel: channel-1
+      body:
+      - action:
+        - restore:
+            name: SID
+            entity: call-id
+        - restore:
+            name: VIA
+            entity: via
+        - restore:
+            name: FROM
+            entity: from
+        - restore:
+            name: TO
+            entity: to
+        - restore:
+            name: local_name
+            entity: bye-name
+        - restore:
+            name: local_ip
+            entity: bye-addr
+      - message:
+        - CDATA: |-
+            BYE sip:watson@y.bell-tel.com SIP/2.0
+                     Via:      SIP/2.0/UDP c.bell-tel.com
+                     From:     A. Bell <sip:a.g.bell@bell-tel.com>
+                     To:       T. Watson <sip:t.watson@ieee.org>;tag=35253448
+                     Call-ID:  2963313058@north.east.isi.edu
+                     CSeq:     2 BYE
+  - receive:
+      channel: channel-1
+      body:
+      - message:
+        - CDATA: |-
+            SIP/2.0 200 OK
+                     Via:      SIP/2.0/UDP c.bell-tel.com
+                     From:     A. Bell <sip:a.g.bell@bell-tel.com>
+                     To:       T. Watson <sip:t.watson@ieee.org>;tag=35253448
+                     Call-ID:  2963313058@north.east.isi.edu
+                     CSeq:     2 BYE

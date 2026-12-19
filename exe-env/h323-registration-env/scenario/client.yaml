@@ -1,0 +1,57 @@
+scenario:
+  name: H.225 RAS RRQ client scenario
+  body:
+  - counter:
+    - counterdef:
+        name: session-counter
+        init: 0
+  - init:
+    - send:
+        channel: channel-1
+        body:
+        - action:
+          - set-value:
+              name: requestSeqNum
+              format: $(session-counter)
+        - message:
+            name: GateKeeperRequest
+            body:
+            - setfield:
+                name: msg-type
+                value: 0x00
+            - parameter:
+                name: body
+                value: 0x060008914a0002001010d8b0109e22c00900003d164571756976616c656e6365204f70656e50686f6e65000006312e322e3000000001048037a947c47b
+    - receive:
+        channel: channel-1
+        body:
+        - message:
+            name: GateKeeperConfirm
+  - traffic:
+    - send:
+        channel: channel-1
+        body:
+        - action:
+          - inc-counter:
+              name: session-counter
+          - set-value:
+              name: requestSeqNum
+              format: $(session-counter)
+        - message:
+            name: RegistrationRequest
+            body:
+            - setfield:
+                name: msg-type
+                value: 0x0e
+            - parameter:
+                name: body
+                value: 0x060008914a000201001010d8b006b801001010d8b0109e22c00900003d164571756976616c656e6365204f70656e50686f6e65000006312e322e3000000001048037a947c47b06005200560047004b600900003d164571756976616c656e6365204f70656e50686f6e65000006312e322e300000108b020013010001000100
+        - action:
+          - start-timer:
+    - receive:
+        channel: channel-1
+        body:
+        - action:
+          - stop-timer:
+        - message:
+            name: RegistrationConfirm

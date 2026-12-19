@@ -1,0 +1,55 @@
+scenario:
+  name: H.225 RAS RRQ client scenario
+  body:
+  - init:
+    - receive:
+        channel: channel-1
+        body:
+        - message:
+            name: GateKeeperRequest
+        - action:
+          - store:
+              name: SEQ-NUMBER
+              entity: requestSeqNum
+    - send:
+        channel: channel-1
+        body:
+        - action:
+          - restore:
+              name: SEQ-NUMBER
+              entity: requestSeqNum
+        - message:
+            name: GateKeeperConfirm
+            body:
+            - setfield:
+                name: msg-type
+                value: 0x04
+            - parameter:
+                name: body
+                value: 0x060008914a000206005200560047004b000f80acb706b7
+  - traffic:
+    - receive:
+        channel: channel-1
+        body:
+        - message:
+            name: RegistrationRequest
+        - action:
+          - store:
+              name: SEQ-NUMBER
+              entity: requestSeqNum
+    - send:
+        channel: channel-1
+        body:
+        - action:
+          - restore:
+              name: SEQ-NUMBER
+              entity: requestSeqNum
+        - message:
+            name: RegistrationConfirm
+            body:
+            - setfield:
+                name: msg-type
+                value: 0x12
+            - parameter:
+                name: body
+                value: 0x060008914a000201000f80acb706b801048037a947c47b06005200560047004b4e00300030003000300030003800310036003400350039003100300038003200360030003000390031003000360033003100370032003000320036003900350033003900350030003400340032003500340c8c02001301000100

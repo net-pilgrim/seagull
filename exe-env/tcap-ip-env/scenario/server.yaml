@@ -1,0 +1,24 @@
+scenario:
+- traffic:
+  - receive:
+      channel: channel-1
+      body:
+      - package:
+          name: QueryWithPermission
+      - action:
+        - store:
+            name: ORIG-TRANS-ID
+            entity: orig-trans-id
+  - send:
+      channel: channel-1
+      body:
+      - action:
+        - restore:
+            name: ORIG-TRANS-ID
+            entity: orig-trans-id
+      - package:
+          name: Response
+          body:
+          - component:
+              name: Return-Result
+              value: 0x279f690a800020020005030000189f74009f81000115890448056731880558480567319f81410104

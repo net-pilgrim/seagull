@@ -1,0 +1,31 @@
+scenario:
+- counter:
+  - counterdef:
+      name: session-counter
+      init: 0
+- traffic:
+  - send:
+      channel: channel-1
+      body:
+      - action:
+        - inc-counter:
+            name: session-counter
+        - set-value:
+            name: session-id
+            format: $(session-counter)
+      - message:
+        - CDATA: |-
+            MSRP d93kswow SEND
+                            To-Path: msrp://bob.example.com:8888/9di4ea;tcp
+                            From-Path: msrp://alicepc.example.com:7777/iau39;tcp
+                            Message-ID: 12339sdqwer
+                            Content-Type: text/plain
+                            Hi, I'm Alice !
+        - CDATA: "d93kswow$\n             "
+  - receive:
+      channel: channel-1
+      body:
+      - message:
+        - CDATA: "MSRP d93kswow 200 OK\n              To-Path: msrp://alicepc.example.com:7777/iau39;tcp\n              From-Path: msrp://bob.example.com:8888/9di4ea;tcp\n       "
+        - CDATA: "d93kswow$\n             "
+      - action:

@@ -1,0 +1,89 @@
+scenario:
+- counter:
+  - counterdef:
+      name: reference-id-counter
+      init: 1
+- traffic:
+  - receive:
+      channel: channel-1
+      body:
+      - message:
+          name: first-query-req
+      - action:
+        - set-value:
+            name: reference-id
+            format: $(reference-id-counter)
+        - inc-counter:
+            name: reference-id-counter
+        - store:
+            name: DIALOG-ID
+            entity: dialogue-id
+        - store:
+            name: REFERENCE-ID
+            entity: reference-id
+        - store:
+            name: SEQUENCE-ID
+            entity: sequence-number
+  - send:
+      channel: channel-1
+      body:
+      - action:
+        - restore:
+            name: DIALOG-ID
+            entity: dialogue-id
+        - restore:
+            name: REFERENCE-ID
+            entity: reference-id
+        - restore:
+            name: SEQUENCE-ID
+            entity: sequence-number
+      - message:
+          name: first-query-resp
+  - receive:
+      channel: channel-1
+      body:
+      - message:
+          name: next-query-req
+      - action:
+        - store:
+            name: SEQUENCE-ID
+            entity: sequence-number
+  - send:
+      channel: channel-1
+      body:
+      - action:
+        - restore:
+            name: DIALOG-ID
+            entity: dialogue-id
+        - restore:
+            name: REFERENCE-ID
+            entity: reference-id
+        - restore:
+            name: SEQUENCE-ID
+            entity: sequence-number
+      - message:
+          name: next-query-resp
+  - receive:
+      channel: channel-1
+      body:
+      - message:
+          name: call-complete-req
+      - action:
+        - store:
+            name: SEQUENCE-ID
+            entity: sequence-number
+  - send:
+      channel: channel-1
+      body:
+      - action:
+        - restore:
+            name: DIALOG-ID
+            entity: dialogue-id
+        - restore:
+            name: REFERENCE-ID
+            entity: reference-id
+        - restore:
+            name: SEQUENCE-ID
+            entity: sequence-number
+      - message:
+          name: call-complete-resp

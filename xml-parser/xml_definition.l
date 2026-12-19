@@ -128,16 +128,26 @@ int yywrap(void) {
   FILE *L_nextFile ;
   int   L_ret ;
 
+  if (yyin != NULL) {
+    fclose(yyin) ;
+    yyin = NULL ;
+  }
   L_nextFile = XmlParserClass->next_file() ;
   if (L_nextFile == NULL) {
     L_ret = 1 ;
   } else {
     yyin = L_nextFile ;
-    yylineno = 0 ;
+    yylineno = 1 ;
     L_ret = 0 ;
   }
   
   return (L_ret);
+}
+
+void xml_lexer_reset(FILE *P_fd) {
+  yylineno = 1 ;
+  BEGIN(INITIAL) ;
+  yyrestart(P_fd) ;
 }
 
 

@@ -1,0 +1,147 @@
+protocol:
+  name: command-synchro-v1
+  type: binary
+  body:
+  - types:
+    - typedef:
+        name: String
+        type: string
+        unit: octet
+    - typedef:
+        name: Integer32
+        type: signed
+        size: 4
+        unit: octet
+  - header:
+      name: command-synchro
+      length: size
+      type: type
+      body:
+      - fielddef:
+          name: type
+          size: 4
+          unit: octet
+      - fielddef:
+          name: size
+          size: 4
+          unit: octet
+      - fielddef:
+          name: user-id-1
+          size: 4
+          unit: octet
+      - fielddef:
+          name: user-id-2
+          size: 4
+          unit: octet
+  - body:
+    - header:
+        name: parameter
+        length: parameter-length
+        type: parameter-code
+        body:
+        - fielddef:
+            name: parameter-code
+            size: 4
+            unit: octet
+        - fielddef:
+            name: parameter-length
+            size: 4
+            unit: octet
+  - dictionary:
+    - parameter:
+      - define:
+          name: field-bin-1-data
+          type: String
+          body:
+          - setfield:
+              name: parameter-code
+              value: 0x00
+      - define:
+          name: field-bin-2-data
+          type: String
+          body:
+          - setfield:
+              name: parameter-code
+              value: 0x01
+      - define:
+          name: field-bin-3-data
+          type: String
+          body:
+          - setfield:
+              name: parameter-code
+              value: 0x02
+      - define:
+          name: field-bin-4-data
+          type: String
+          body:
+          - setfield:
+              name: parameter-code
+              value: 0x03
+      - define:
+          name: field-int-1-data
+          type: Integer32
+          body:
+          - setfield:
+              name: parameter-code
+              value: 0x04
+      - define:
+          name: field-int-2-data
+          type: Integer32
+          body:
+          - setfield:
+              name: parameter-code
+              value: 0x05
+      - define:
+          name: field-int-3-data
+          type: Integer32
+          body:
+          - setfield:
+              name: parameter-code
+              value: 0x06
+      - define:
+          name: field-int-4-data
+          type: Integer32
+          body:
+          - setfield:
+              name: parameter-code
+              value: 0x07
+    - command-synchro:
+        session-id: user-id-1
+        out-of-session-id: user-id-2
+        body:
+        - define:
+            name: CMD_INITSYNCHRO
+            body:
+            - setfield:
+                name: type
+                value: 0x00
+        - define:
+            name: CMD_ENDSYNCHRO
+            body:
+            - setfield:
+                name: type
+                value: 0x01
+        - define:
+            name: CMD_CALLCREATE
+            body:
+            - setfield:
+                name: type
+                value: 0x02
+        - define:
+            name: CMD_CALLDATA
+            body:
+            - setfield:
+                name: type
+                value: 0x03
+        - define:
+            name: CMD_CALLRESULT
+            body:
+            - setfield:
+                name: type
+                value: 0x04
+        - define:
+            name: CMD_CALLDELETE
+            body:
+            - setfield:
+                name: type
+                value: 0x05

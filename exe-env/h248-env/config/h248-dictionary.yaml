@@ -1,0 +1,100 @@
+protocol:
+  name: h248-text
+  type: text
+  filter: lib=libparser_h248.so;function=filter_h248
+  field-separator: ""
+  body-separator: '{'
+  body:
+  - configuration-parameters:
+  - types:
+  - body-method:
+    - defmethod:
+        name: body-to-be-parsed
+        method: parser
+        param: lib=libparser_h248.so;function=parse_h248
+  - header:
+      name: message
+      type: type
+      body:
+      - fielddef:
+          name: type
+          body:
+          - regexp:
+              name: message-header-1
+              expr: '[[:space:]]*MEGACO\/1[[:space:]]*[[]([^]]+)[]][:]{0,1}[0-9]*[[:space:]]*([^ ]+)[[:space:]]*[=][[:space:]]*([0-9]*)[[:space:]]*'
+              nbexpr: 4
+              subexpr: 2
+          - regexp:
+              name: message-header-2
+              expr: '[[:space:]]*[!]\/1[[:space:]]*[[]([^]]+)[]][:]{0,1}[0-9]*[[:space:]]*([^ ]+)[[:space:]]*[=][[:space:]]*([0-9]*)[[:space:]]*'
+              nbexpr: 4
+              subexpr: 2
+          - regexp:
+              name: message-header-no-equal
+              expr: '[[:space:]]*[!]\/1[[:space:]]*[[]([^]]+)[]][:]{0,1}[0-9]*[[:space:]]*([^ ]+)[[:space:]]*
+
+                '
+              nbexpr: 3
+              subexpr: 2
+      - fielddef:
+          name: transaction-id
+          body:
+          - regexp:
+              name: trans-id
+              expr: (Transaction|T|Reply|R|Pending|P)[[:space:]]*[=][[:space:]]*([0-9]+)
+              nbexpr: 3
+              subexpr: 2
+          - regexp:
+              name: transresponseack-id
+              expr: TransactionResponseAck[[:space:]]*[{][[:space:]]*([0-9]+)[[:space:]]*[}]
+              nbexpr: 2
+              subexpr: 1
+  - body:
+      name: data
+      type: data-type
+      body:
+      - fielddef:
+          name: termination-id
+          body:
+          - regexp:
+              name: termination-id
+              expr: (Add|A|Modify|MF|Subtract|S)[[:space:]]*[=]T([[:digit:]]*)[[:space:]]*
+              nbexpr: 3
+              subexpr: 2
+      - fielddef:
+          name: transaction-id-in-body
+          body:
+          - regexp:
+              name: trans-id-in-body
+              expr: '[[:space:]]*([[:digit:]]*)[[:space:]]*[}]'
+              nbexpr: 2
+              subexpr: 1
+      - fielddef:
+          name: context-id
+          body:
+          - regexp:
+              name: cont-id
+              expr: (Context|C)[[:space:]]*[=]([[:digit:]]*)[[:space:]]*[{]
+              nbexpr: 3
+              subexpr: 2
+  - dictionary:
+      session-method: field
+      session-id: transaction-id
+      out-of-session-id: transaction-id-in-body
+      body:
+      - message:
+          name: Pending
+      - message:
+          name: P
+      - message:
+          name: Transaction
+      - message:
+          name: T
+      - message:
+          name: TransactionResponseAck
+      - message:
+          name: K
+      - message:
+          name: Reply
+      - message:
+          name: R

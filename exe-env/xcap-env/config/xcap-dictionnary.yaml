@@ -1,0 +1,114 @@
+protocol:
+  name: xcap-protocol
+  type: text
+  filter: lib=libparser_xml.so;function=filter_xml
+  field-separator: "\r\n"
+  body-separator: "\r\n"
+  body:
+  - configuration-parameters:
+  - types:
+  - body-method:
+    - defmethod:
+        name: body-with-content-length
+        method: length
+        param: content-length
+        default: yes
+    - defmethod:
+        name: body-to-be-parsed
+        method: parser
+        param: lib=libparser_xml.so;function=parse_xml
+  - header:
+      name: message
+      type: type
+      body:
+      - fielddef:
+          name: type
+          body:
+          - regexp:
+              name: request-type
+              expr: '[[:space:]]*([^ ]+)[[:space:]]+[^ ]+[[:space:]]+HTTP\/1\.1[[:space:]]*$'
+              nbexpr: 2
+              line: 0
+              subexpr: 1
+          - regexp:
+              name: request-param
+              expr: '[[:space:]]*([^ ]+)[[:space:]]+([^ ]+)[[:space:]]+HTTP\/1\.1[[:space:]]*$'
+              nbexpr: 3
+              line: 0
+              subexpr: 2
+          - regexp:
+              name: answer-type
+              expr: HTTP\/1\.1[[:space:]]+([0-9]+)[[:space:]]+
+              nbexpr: 2
+              line: 0
+              subexpr: 1
+      - fielddef:
+          name: content-length
+          format: "content-length: $(field-value)\r\n"
+          body:
+          - regexp:
+              name: cl
+              expr: "[Cc][Oo][Nn][Tt][Ee][Nn][Tt]-[Ll][Ee][Nn][Gg][Tt][Hh][ \t]*:[ \t]*([!-}]*).*$"
+              nbexpr: 2
+              subexpr: 1
+      - fielddef:
+          name: request-uri
+          body:
+          - regexp:
+              name: uri
+              expr: '[[:space:]]*([^ ]+)[[:space:]]+([^ ]+)[[:space:]]+HTTP\/1\.1[[:space:]]*$'
+              nbexpr: 3
+              line: 0
+              subexpr: 2
+  - body:
+      name: data
+      type: data-type
+  - dictionary:
+      session-method: open-id
+      body:
+      - message:
+          name: GET
+      - message:
+          name: PUT
+      - message:
+          name: HEAD
+      - message:
+          name: DELETE
+      - message:
+          name: OPTIONS
+      - message:
+          name: POST
+      - message:
+          name: 200
+      - message:
+          name: 201
+      - message:
+          name: 202
+      - message:
+          name: 204
+      - message:
+          name: 301
+      - message:
+          name: 302
+      - message:
+          name: 304
+      - message:
+          name: 400
+      - message:
+          name: 401
+      - message:
+          name: 403
+      - message:
+          name: 404
+      - message:
+          name: 409
+      - message:
+          name: 412
+      - message:
+          name: 500
+      - message:
+          name: 501
+      - message:
+          name: 502
+      - message:
+          name: 503

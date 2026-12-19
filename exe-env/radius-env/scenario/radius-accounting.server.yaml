@@ -1,0 +1,89 @@
+scenario:
+  name: Simple Radius Server scenario
+  body:
+  - traffic:
+    - receive:
+        channel: trans-ip-v4
+        body:
+        - Message:
+            name: Accounting-Request
+            body:
+            - Attribute:
+                name: Acct-Session-Id
+                value: value_is_replaced
+            - Attribute:
+                name: Acct-Status-Type
+                value: 1
+            - Attribute:
+                name: NAS-Identifier
+                value: ims.hpintelco.org
+        - action:
+          - store:
+              name: IDENTIFIER
+              entity: Identifier
+          - store:
+              name: ACCT_SES_ID
+              entity: Acct-Session-Id
+    - send:
+        channel: trans-ip-v4
+        body:
+        - action:
+          - restore:
+              name: IDENTIFIER
+              entity: Identifier
+          - restore:
+              name: ACCT_SES_ID
+              entity: Acct-Session-Id
+          - restore-from-external:
+              field: 0
+              entity: Authenticator
+        - Message:
+            name: Accounting-Response
+            body:
+            - Attribute:
+                name: Acct-Session-Id
+                value: will_be_replace
+            - Attribute:
+                name: Acct-Status-Type
+                value: 1
+    - receive:
+        channel: trans-ip-v4
+        body:
+        - Message:
+            name: Accounting-Request
+            body:
+            - Attribute:
+                name: Acct-Session-Id
+                value: value_is_replaced
+            - Attribute:
+                name: Acct-Status-Type
+                value: 2
+            - Attribute:
+                name: NAS-Identifier
+                value: ims.hpintelco.org
+        - action:
+          - store:
+              name: IDENTIFIER
+              entity: Identifier
+    - send:
+        channel: trans-ip-v4
+        body:
+        - action:
+          - restore:
+              name: IDENTIFIER
+              entity: Identifier
+          - restore:
+              name: ACCT_SES_ID
+              entity: Acct-Session-Id
+          - restore-from-external:
+              field: 1
+              entity: Authenticator
+        - Message:
+            name: Accounting-Response
+            body:
+            - Attribute:
+                name: Acct-Session-Id
+                value: will_be_replace
+            - Attribute:
+                name: Acct-Status-Type
+                value: 1

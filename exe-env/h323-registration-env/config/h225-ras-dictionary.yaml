@@ -1,0 +1,73 @@
+protocol:
+  name: h225-registration-v1
+  type: binary-body-not-interpreted
+  body:
+  - types:
+    - typedef:
+        name: String
+        type: string
+        unit: octet
+  - header:
+      name: message
+      length: ""
+      type: msg-type
+      transport-driven: yes
+      body:
+      - fielddef:
+          name: msg-type
+          size: 1
+          unit: octet
+          mask: 124
+      - fielddef:
+          name: optional-bits
+          size: 1
+          unit: octet
+      - fielddef:
+          name: requestSeqNum
+          size: 2
+          unit: octet
+  - body:
+    - header:
+        name: parameter
+  - dictionary:
+    - parameter:
+    - message:
+        session-id: requestSeqNum
+        out-of-session-id: requestSeqNum
+        body:
+        - define:
+            name: GateKeeperRequest
+            body:
+            - setfield:
+                name: msg-type
+                value: 0x00
+            - setfield:
+                name: optional-bits
+                value: 0x20
+        - define:
+            name: GateKeeperConfirm
+            body:
+            - setfield:
+                name: msg-type
+                value: 0x04
+            - setfield:
+                name: optional-bits
+                value: 0x80
+        - define:
+            name: RegistrationRequest
+            body:
+            - setfield:
+                name: msg-type
+                value: 0x0c
+            - setfield:
+                name: optional-bits
+                value: 0xc0
+        - define:
+            name: RegistrationConfirm
+            body:
+            - setfield:
+                name: msg-type
+                value: 0x10
+            - setfield:
+                name: optional-bits
+                value: 0xc0

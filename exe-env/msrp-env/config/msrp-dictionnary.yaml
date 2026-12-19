@@ -1,0 +1,67 @@
+protocol:
+  name: msrp-text
+  type: text
+  filter: lib=libparser_msrp.so;function=filter_msrp
+  field-separator: "\r\n"
+  body-separator: '-------'
+  body:
+  - configuration-parameters:
+  - types:
+  - body-method:
+    - defmethod:
+        name: body-to-be-parsed
+        method: parser
+        param: lib=libparser_msrp.so;function=parse_msrp
+  - header:
+      name: message
+      type: type
+      body:
+      - fielddef:
+          name: type
+          body:
+          - regexp:
+              name: message-type
+              expr: '[[:space:]]*MSRP[[:space:]]+[^ ]+[[:space:]]*([!-}]*)'
+              nbexpr: 2
+              line: 0
+              subexpr: 1
+      - fielddef:
+          name: session-id
+          body:
+          - regexp:
+              name: session-id
+              expr: '[[:space:]]*MSRP[[:space:]]+([^ ]+)[[:space:]]*[^ ]+'
+              nbexpr: 2
+              subexpr: 1
+  - body:
+      name: data
+      type: data-type
+  - dictionary:
+      session-method: field
+      session-id: session-id
+      out-of-session-id: session-id
+      body:
+      - message:
+          name: SEND
+      - message:
+          name: REPORT
+      - message:
+          name: 200
+      - message:
+          name: 400
+      - message:
+          name: 403
+      - message:
+          name: 408
+      - message:
+          name: 413
+      - message:
+          name: 415
+      - message:
+          name: 423
+      - message:
+          name: 481
+      - message:
+          name: 501
+      - message:
+          name: 506

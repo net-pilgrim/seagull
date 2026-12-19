@@ -1,0 +1,70 @@
+scenario:
+- counter:
+  - counterdef:
+      name: client-uid-counter
+      init: 1
+- traffic:
+  - send:
+      channel: channel-1
+      body:
+      - action:
+        - set-value:
+            name: uid
+            format: $(client-uid-counter)
+      - primitive:
+          name: TC_QUERY_W_PERM
+          body:
+          - component:
+              name: TC_INVOKE_L
+              instance: InitialDP-data
+              class: 2
+              timeout: 60000
+              operation-code: 25602
+              invoke-id: 1
+              operation-data: 0x3016a00e820c48656c6c6f2c20776f726c64810100820100
+      - action:
+        - inc-counter:
+            name: client-uid-counter
+        - start-timer:
+  - receive:
+      channel: channel-1
+      body:
+      - primitive:
+          name: TC_RESPONSE
+          o-address-pc: $(dest-address-pc)
+          o-address-ssn: $(dest-address-ssn)
+          d-address-pc: $(orig-address-pc)
+          d-address-ssn: $(orig-address-ssn)
+          body:
+          - component:
+              name: TC_INVOKE_L
+              instance: Client-1-data
+              class: 1
+              invoke-id: 1
+              operation-code: 26113
+              operation-data: 0x3016a00e820c48656c6c6f2c20776f726c64810100820199
+      - action:
+        - stop-timer:
+- default:
+  - receive:
+      channel: channel-1
+      body:
+      - primitive:
+          name: SCCP_USER_STATUS
+- default:
+  - receive:
+      channel: channel-1
+      body:
+      - primitive:
+          name: NO_PRIMITIVE
+          body:
+          - component:
+              name: TC_L_CANCEL
+- default:
+    behaviour: failed
+    body:
+    - receive:
+        channel: channel-1
+        body:
+        - primitive:
+            name: TC_P_ABORT

@@ -1,0 +1,103 @@
+scenario:
+  name: Simple OMVIA Server scenario
+  body:
+  - init:
+    - receive:
+        channel: channel-1
+        body:
+        - command:
+            name: SessionConnectRequest
+        - action:
+          - store:
+              name: COMMAND-ID
+              entity: CommandId
+    - send:
+        channel: channel-1
+        body:
+        - action:
+          - restore:
+              name: COMMAND-ID
+              entity: CommandId
+        - command:
+            name: SessionConnectResponse
+            body:
+            - parameter:
+                name: body
+                value: ',2,9,'
+  - traffic:
+    - receive:
+        channel: channel-1
+        body:
+        - command:
+            name: NewCall
+        - action:
+          - start-timer:
+          - store:
+              name: SESSION-ID-2
+              entity: body
+              begin: 1
+              end: 13
+    - send:
+        channel: channel-1
+        body:
+        - action:
+          - stop-timer:
+          - restore:
+              name: SESSION-ID-2
+              entity: body
+              begin: 1
+              end: 13
+        - command:
+            name: NewCallResponse
+            body:
+            - parameter:
+                name: body
+                value: ',000000000001,0000000001,3900,0,1,1,0,,,,,'
+    - receive:
+        channel: channel-1
+        body:
+        - command:
+            name: CallerReleased
+    - send:
+        channel: channel-1
+        body:
+        - action:
+          - stop-timer:
+          - restore:
+              name: SESSION-ID-2
+              entity: body
+              begin: 1
+              end: 13
+        - command:
+            name: BalanceUpdate
+            body:
+            - parameter:
+                name: body
+                value: ',000000000001,0000000002,0,0000000000,0000000000,Call lasted 0:03 and cost 15.00 GBP. You have 6655.90 GBP remaining,'
+  - default:
+    - receive:
+        channel: channel-1
+        body:
+        - command:
+            name: Watchdog
+        - action:
+          - store:
+              name: SESSION-ID-WATCH
+              entity: body
+              begin: 1
+              end: 2
+    - send:
+        channel: channel-1
+        body:
+        - action:
+          - restore:
+              name: SESSION-ID-WATCH
+              entity: body
+              begin: 1
+              end: 2
+        - command:
+            name: WatchdogResponse
+            body:
+            - parameter:
+                name: body
+                value: ',0,0,'

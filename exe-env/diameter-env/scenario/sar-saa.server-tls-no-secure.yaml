@@ -1,0 +1,108 @@
+scenario:
+- init:
+  - receive:
+      channel: channel-1
+      body:
+      - command:
+          name: CER
+      - action:
+        - store:
+            name: ven
+            entity: Vendor-Id
+  - send:
+      channel: channel-1
+      body:
+      - command:
+          name: CEA
+          body:
+          - avp:
+              name: Result-Code
+              value: 2001
+          - avp:
+              name: Origin-Host
+              value: idefix.grenoble.hp.com
+          - avp:
+              name: Origin-Realm
+              value: grenoble.hp.com
+          - avp:
+              name: Host-IP-Address
+              value: 0x00010f80aa3c
+          - avp:
+              name: Vendor-Id
+              value: 11
+          - avp:
+              name: Product-Name
+              value: HP_HSS
+          - avp:
+              name: Firmware-Revision
+              value: 1
+      - action:
+        - transport-option:
+            channel: channel-1
+            value: mode-secure
+- traffic:
+  - receive:
+      channel: channel-1
+      body:
+      - command:
+          name: SAR
+          body:
+          - avp:
+              name: Session-Id
+              value: dont_care
+      - action:
+        - store:
+            name: HbH
+            entity: HbH-id
+        - store:
+            name: E2E
+            entity: EtE-id
+        - store:
+            name: sid
+            entity: Session-Id
+  - send:
+      channel: channel-1
+      body:
+      - action:
+        - restore:
+            name: HbH
+            entity: HbH-id
+        - restore:
+            name: E2E
+            entity: EtE-id
+        - restore:
+            name: sid
+            entity: Session-Id
+      - command:
+          name: SAA
+          body:
+          - avp:
+              name: Session-Id
+              value: will_be_erased
+          - avp:
+              name: Vendor-Specific-Application-Id
+              body:
+              - avp:
+                  name: Vendor-Id
+                  value: 11
+              - avp:
+                  name: Auth-Application-Id
+                  value: 167772151
+              - avp:
+                  name: Acct-Application-Id
+                  value: 0
+          - avp:
+              name: Origin-Host
+              value: idefix.grenoble.hp.com
+          - avp:
+              name: Origin-Realm
+              value: grenoble.hp.com
+          - avp:
+              name: Auth-Session-State
+              value: 1
+          - avp:
+              name: Server-Name
+              value: idefix.grenoble.hp.com
+          - avp:
+              name: Result-Code
+              value: 2002

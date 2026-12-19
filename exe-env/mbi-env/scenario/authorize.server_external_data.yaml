@@ -1,0 +1,160 @@
+scenario:
+  name: Simple MBI Server scenario
+  body:
+  - init:
+    - receive:
+        channel: trans-ip-v4
+        body:
+        - MBIMessage:
+            name: StartUp_req
+            body:
+            - TLV:
+                name: scp_name
+                value: OCSAC
+            - TLV:
+                name: protocol_version
+                value: 2.2
+        - action:
+          - store:
+              name: SCP_NAME
+              entity: scp_name
+    - send:
+        channel: trans-ip-v4
+        body:
+        - action:
+          - restore:
+              name: SCP_NAME
+              entity: scp_name
+        - MBIMessage:
+            name: StartUp_response
+            body:
+            - TLV:
+                name: protocol_version
+                value: 2.2
+            - TLV:
+                name: scp_name
+                value: na
+            - TLV:
+                name: error_code
+                value: 0
+  - traffic:
+    - receive:
+        channel: trans-ip-v4
+        body:
+        - MBIMessage:
+            name: Authorize_req
+            body:
+            - TLV:
+                name: scp_name
+                value: na
+            - TLV:
+                name: protocol_version
+                value: na
+            - TLV:
+                name: CDR_number
+                value: na
+            - TLV:
+                name: sequence_nb
+                value: -1
+        - action:
+          - store:
+              name: SCP_NAME
+              entity: scp_name
+          - store:
+              name: CDR_NUMBER
+              entity: CDR_number
+          - store:
+              name: SEQ_NB
+              entity: sequence_nb
+    - send:
+        channel: trans-ip-v4
+        body:
+        - action:
+          - restore:
+              name: SCP_NAME
+              entity: scp_name
+          - restore:
+              name: CDR_NUMBER
+              entity: CDR_number
+          - restore:
+              name: SEQ_NB
+              entity: sequence_nb
+          - start-timer:
+        - MBIMessage:
+            name: Authorize_conf
+            body:
+            - TLV:
+                name: protocol_version
+                value: 2.2
+            - TLV:
+                name: scp_name
+                value: DEF
+            - TLV:
+                name: CDR_number
+                value: na
+            - TLV:
+                name: sequence_nb
+                value: -1
+            - TLV:
+                name: token
+                value: 120
+            - TLV:
+                name: token_type
+                value: 2
+            - TLV:
+                name: error_code
+                value: 0
+    - receive:
+        channel: trans-ip-v4
+        body:
+        - MBIMessage:
+            name: End_req
+            body:
+            - TLV:
+                name: scp_name
+                value: na
+            - TLV:
+                name: protocol_version
+                value: na
+            - TLV:
+                name: CDR_number
+                value: na
+            - TLV:
+                name: sequence_nb
+                value: -1
+        - action:
+          - store:
+              name: SEQ_NB
+              entity: sequence_nb
+          - stop-timer:
+    - send:
+        channel: trans-ip-v4
+        body:
+        - action:
+          - restore:
+              name: SCP_NAME
+              entity: scp_name
+          - restore:
+              name: CDR_NUMBER
+              entity: CDR_number
+          - restore:
+              name: SEQ_NB
+              entity: sequence_nb
+        - MBIMessage:
+            name: End_ack
+            body:
+            - TLV:
+                name: protocol_version
+                value: 2.2
+            - TLV:
+                name: scp_name
+                value: DEF
+            - TLV:
+                name: CDR_number
+                value: na
+            - TLV:
+                name: sequence_nb
+                value: -1
+            - TLV:
+                name: error_code
+                value: 0

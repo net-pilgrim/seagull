@@ -1,0 +1,67 @@
+scenario:
+- counter:
+  - counterdef:
+      name: cookie-counter
+      init: 0
+- traffic:
+  - receive:
+      channel: channel-1
+      body:
+      - message:
+        - CDATA: |-
+            GET / HTTP/1.1
+                Host: www.google.fr
+                User-Agent: Mozilla/5.0 (Windows; U; Windows NT 5.1; en-US; rv:1.8.1) Gecko/20061010 Firefox/2.0
+                Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+                Accept-Language: en-us,en;q=0.5
+                Accept-Encoding: gzip,deflate
+                Accept-Charset: ISO-8859-1,utf-8;q=0.7,*;q=0.7
+                Keep-Alive: 300
+                Connection: keep-alive
+  - send:
+      channel: channel-1
+      body:
+      - action:
+        - inc-counter:
+            name: cookie-counter
+        - set-value:
+            name: Set-Cookie
+            format: MYCOOKIE_COUNTER=abcde$(cookie-counter)-8888
+      - message:
+        - CDATA: |2-
+                HTTP/1.1 200 OK
+                Cache-Control: private
+                Content-Type: text/html
+                Set-Cookie: MYCOOKIE_COUNTER=abcde; path=/; domain=.google.fr
+                Content-Encoding: gzip
+                Server: GWS/2.1
+                Content-Length: 1683
+                Date: Sun, 05 Nov 2006 05:17:59 GMT
+  - receive:
+      channel: channel-1
+      body:
+      - message:
+        - CDATA: |-
+            GET /complete/search?hl=en HTTP/1.1
+                Host: www.google.fr
+                User-Agent: Mozilla/5.0 (Windows; U; Windows NT 5.1; en-US; rv:1.8.1) Gecko/20061010 Firefox/2.0
+                Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+                Accept-Language: en-us,en;q=0.5
+                Accept-Encoding: gzip,deflate
+                Accept-Charset: ISO-8859-1,utf-8;q=0.7,*;q=0.7
+                Keep-Alive: 300
+                Connection: keep-alive
+                Referer: http://www.google.fr/
+                Cookie: MYCOOKIE_COUNTER=abcde; path=/; domain=.google.fr
+  - send:
+      channel: channel-1
+      body:
+      - message:
+        - CDATA: |-
+            HTTP/1.1 200 OK
+                Content-Type: text/html; charset=utf-8
+                Content-Encoding: gzip
+                Server: Auto-Completion Server
+                Cache-Control: private, x-gzip-ok=""
+                Content-Length: 235
+                Date: Sun, 05 Nov 2006 05:17:59 GMT

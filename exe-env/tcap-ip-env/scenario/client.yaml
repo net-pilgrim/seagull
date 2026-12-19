@@ -1,0 +1,30 @@
+scenario:
+- counter:
+  - counterdef:
+      name: trans-id-counter
+      init: 0
+- traffic:
+  - send:
+      channel: channel-1
+      body:
+      - action:
+        - inc-counter:
+            name: trans-id-counter
+        - set-value:
+            name: orig-trans-id
+            format: $(trans-id-counter)
+      - package:
+          name: QueryWithPermission
+          body:
+          - component:
+              name: Invoke
+              value: 0x399f8251020200880558480567318904480567319f3f0819800000000000009f4401009f825b0500010000009f824f0104950300022982021074
+      - action:
+        - start-timer:
+  - receive:
+      channel: channel-1
+      body:
+      - action:
+        - stop-timer:
+      - package:
+          name: Response

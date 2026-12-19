@@ -5,13 +5,14 @@ test tool. Originally aimed at IMS protocols — a natural complement to
 [SIPp](http://sipp.sourceforge.net) — it drives functional, load, endurance,
 stress and performance tests for almost any protocol.
 
-This tree is Seagull **1.8.3** — upstream 1.8.2 modernized to build and run on
+This tree is Seagull **1.8.4** — upstream 1.8.2 modernized to build and run on
 current systems:
 
-- a **CMake** build (the legacy ksh `build.ksh`/`build.conf` system has been removed);
-- compatibility fixes for modern `g++` (missing transitive headers, stricter C++, `-Werror`);
-- a portable, multi-arch **Docker** image;
-- a **Docker Compose** demo of two Seagull instances exchanging traffic;
+- a **CMake** build (C++11, no `-fpermissive`; legacy ksh `build.ksh`/`build.conf` removed);
+- compatibility fixes for modern `g++` and `clang++`;
+- optional **YAML** scenarios, configs and dictionaries (`-DSEAGULL_WITH_YAML=ON`, via `libyaml`), with converted `.yaml` siblings for all bundled examples and an `xml2yaml` converter;
+- native kernel **SCTP** and simulated **M3UA/SCCP/SCTP** transport modes;
+- portable, multi-arch **Docker** images (Ubuntu & Alpine/musl) and **Docker Compose** demos;
 - all helper scripts converted from ksh to `bash` (no ksh dependency remains).
 
 Upstream project & documentation: http://gull.sourceforge.net/
@@ -31,12 +32,14 @@ Upstream project & documentation: http://gull.sourceforge.net/
 | `libtrans_iptls.so` | plugin | TLS transport (OpenSSL) |
 | `lib_crypto.so` | plugin | MD5 / AKAv1-MD5 digest-auth methods (OpenSSL) |
 | `csvextract`, `csvsplit` | tools | CSV post-processing of stats |
+| `xml2yaml` | tool (optional) | XML-to-YAML converter (`-DSEAGULL_WITH_YAML=ON`) |
 
 Plugins are loaded at runtime via `dlopen` (by file name, resolved through
 `LD_LIBRARY_PATH`).
 
-Optional / not built by default: `libtrans_octcap.so` (proprietary HP OpenCall
-TCAP SDK — see below) and the Java synchro library (needs a JDK).
+Optional / not built by default: YAML support (`-DSEAGULL_WITH_YAML=ON`,
+enabled in the Docker images), `libtrans_octcap.so` (proprietary HP OpenCall
+TCAP SDK — see below), and the Java synchro library (needs a JDK).
 `libtrans_extsctp.so` is not built at all: it targets the obsolete userland
 sctplib/socketapi stack — use native kernel SCTP in `libtrans_ip.so`
 (`init-args="type=sctp"`) instead.
@@ -68,7 +71,7 @@ cmake --build build -j
 Binaries and plugin libraries land in `build/bin/`. Quick check:
 
 ```bash
-./build/bin/seagull            # prints "Version tool : 1.8.3" and the syntax
+./build/bin/seagull            # prints "Version tool : 1.8.4" and the syntax
 ```
 
 **Install (optional):**
@@ -102,6 +105,44 @@ cmake --build build -j          # -> build/java-synchro/*.class
 ```
 
 Its standalone `Makefile` still works too (`cd library-java-synchro && make`).
+
+### Optional: YAML scenarios and configs
+
+Pass `-DSEAGULL_WITH_YAML=ON` (needs `libyaml-dev` / `yaml-dev`; enabled by
+default in the Docker images) to accept `.yaml` / `.yml` files alongside `.xml`
+in `-conf`, `-dico`, and `-scen` (including mixed XML + YAML in the same run):
+
+```bash
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DSEAGULL_WITH_YAML=ON
+cmake --build build -j
+```
+
+Each element is a single-key map (`tag: ...`). Attributes are scalar keys;
+ordered child elements live in a sequence under `body:` (or directly as a
+sequence when an element has no attributes), and `CDATA` accepts a scalar block:
+
+```yaml
+scenario:
+  - traffic:
+      - send:
+          channel: channel-1
+          body:
+            - command:
+                name: SAR
+                body:
+                  - avp: { name: Origin-Host, value: seagull }
+```
+
+This also builds `build/bin/xml2yaml` to convert existing XML files:
+
+```bash
+./build/bin/xml2yaml input.xml output.yaml
+./build/bin/xml2yaml --verify input.xml    # convert & assert identical C_XmlData tree
+```
+
+Pre-converted `.yaml` siblings for all bundled example configs, dictionaries,
+and scenarios are included alongside the `.xml` originals under `exe-env/` (and
+`generator-control/remote-ctrl.yaml`).
 
 ---
 
@@ -345,7 +386,11 @@ library-trans-*/        transport plugins (ip, tls, octcap, legacy extsctp)
 library-parser-*/       message parser plugins (xml, h248, msrp)
 library-crypto/         digest-auth external methods (MD5, AKAv1-MD5/Milenage)
 library-java-synchro/   Java client for the synchro control link
+xml-parser/             XML parser (flex/bison -> C_XmlData)
+yaml-parser/            optional YAML parser (libyaml -> C_XmlData)
 tool-csv*/              csvextract / csvsplit source
+tool-xml2yaml/          XML-to-YAML converter (optional, SEAGULL_WITH_YAML)
+tests/                  unit & end-to-end checks (M3UA, branching, YAML)
 stats-scripts/          post-processing / plotting helpers (bash)
 ```
 
@@ -377,20 +422,11 @@ Possible next steps for the SIGTRAN / TCAP simulation:
 
 Nice to have, unrelated to SIGTRAN:
 
-- [ ] **YAML scenarios / configs** — accept YAML alongside XML. The seam is
-      unusually clean: XML is parsed in exactly one place
-      (`C_Generator.cpp`, `C_XmlParser::parse()`) into `C_XmlData`, a generic
-      tree of just *name + attribute pairs + ordered children*. No XML-specific
-      concept (namespaces, mixed content, text nodes) reaches any consumer, and
-      even CDATA is flattened into a child node carrying a single `value` field.
-      So this is a `C_YamlParser` emitting the same tree plus extension-based
-      dispatch at that one call site — none of the ~20 `C_XmlData` consumers
-      change. Two things to get right: sibling order is significant and sibling
-      names repeat, so the body must be a *sequence of single-key maps* rather
-      than a mapping; and YAML has no attribute/child distinction, so children
-      need an explicit key (e.g. `body:`). Best done additively behind
-      `SEAGULL_WITH_YAML`, with a converter for the 121 bundled example files,
-      so XML keeps working.
+- [x] **YAML scenarios / configs** — added `C_YamlParser` (`yaml-parser/`,
+      via `libyaml`) behind `-DSEAGULL_WITH_YAML=ON`, per-file `.yaml`/`.yml`
+      dispatch in `C_Generator`, the `xml2yaml` converter (with `--verify`),
+      and `tests/test_yaml.sh` (round-trip verifying all bundled XML files plus
+      pure-YAML, mixed XML+YAML, and HTTP/CDATA runs).
 - [x] **Fix the `check-value` look-ahead/look-back branching** — widened
       `T_exeCode` with `E_EXE_MIN`/`E_EXE_MAX` sentinels, fixed `E_EXE_ERR_BRANCH_EXP`
       handling and bounds checking in `C_Scenario`, and added an end-to-end

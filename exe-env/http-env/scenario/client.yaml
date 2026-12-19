@@ -1,0 +1,79 @@
+scenario:
+- counter:
+  - counterdef:
+      name: user-counter
+      init: 1000
+- traffic:
+  - send:
+      channel: channel-1
+      body:
+      - action:
+        - open:
+            args: mode=client;dest=127.0.0.1:8888
+        - inc-counter:
+            name: user-counter
+        - set-value:
+            name: get-uri
+            format: /test/$(user-counter)
+      - message:
+        - CDATA: |-
+            GET / HTTP/1.1
+                Host: www.google.fr
+                User-Agent: Mozilla/5.0 (Windows; U; Windows NT 5.1; en-US; rv:1.8.1) Gecko/20061010 Firefox/2.0
+                Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+                Accept-Language: en-us,en;q=0.5
+                Accept-Encoding: gzip,deflate
+                Accept-Charset: ISO-8859-1,utf-8;q=0.7,*;q=0.7
+                Keep-Alive: 300
+                Connection: keep-alive
+  - receive:
+      channel: channel-1
+      body:
+      - message:
+        - CDATA: |2-
+                HTTP/1.1 200 OK
+                Cache-Control: private
+                Content-Type: text/html
+                Set-Cookie: PREF=ID=c62354295f883d75:TM=1162703879:LM=1162703879:S=GfmpOR3ab7w5cO0T; expires=Sun, 17-Jan-2038 19:14:07 GMT; path=/; domain=.google.fr
+                Content-Encoding: gzip
+                Server: GWS/2.1
+                Content-Length: 1683
+                Date: Sun, 05 Nov 2006 05:17:59 GMT
+      - action:
+        - store:
+            name: COOKIE
+            entity: Set-Cookie
+  - send:
+      channel: channel-1
+      body:
+      - action:
+        - restore:
+            name: COOKIE
+            entity: Cookie
+      - message:
+        - CDATA: |2-
+                GET /complete/search?hl=en HTTP/1.1
+                Host: www.google.fr
+                User-Agent: Mozilla/5.0 (Windows; U; Windows NT 5.1; en-US; rv:1.8.1) Gecko/20061010 Firefox/2.0
+                Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+                Accept-Language: en-us,en;q=0.5
+                Accept-Encoding: gzip,deflate
+                Accept-Charset: ISO-8859-1,utf-8;q=0.7,*;q=0.7
+                Keep-Alive: 300
+                Connection: keep-alive
+                Referer: http://www.google.fr/
+                Cookie: PREF=ID=c62354295f883d75:TM=1162703879:LM=1162703879:S=GfmpOR3ab7w5cO0T
+  - receive:
+      channel: channel-1
+      body:
+      - message:
+        - CDATA: |-
+            HTTP/1.1 200 OK
+                Content-Type: text/html; charset=utf-8
+                Content-Encoding: gzip
+                Server: Auto-Completion Server
+                Cache-Control: private, x-gzip-ok=""
+                Content-Length: 235
+                Date: Sun, 05 Nov 2006 05:17:59 GMT
+      - action:
+        - close:

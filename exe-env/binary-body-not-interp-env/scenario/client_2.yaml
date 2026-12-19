@@ -1,0 +1,98 @@
+scenario:
+  name: Simple MBI Client scenario
+  body:
+  - counter:
+    - counterdef:
+        name: session-counter
+        init: 0
+  - init:
+    - send:
+        channel: channel-1
+        body:
+        - command:
+            name: SessionConnectRequest
+            body:
+            - parameter:
+                name: body
+                value: ',SAC,2,9,'
+    - receive:
+        channel: channel-1
+        body:
+        - command:
+            name: SessionConnectResponse
+  - traffic:
+    - send:
+        channel: channel-1
+        body:
+        - action:
+          - inc-counter:
+              name: session-counter
+          - set-value:
+              name: SDPTransactionId-12
+              format: $(session-counter)
+              fill-pattern: 0
+              fill-size: 12
+        - command:
+            name: NewCall
+            body:
+            - parameter:
+                name: body
+                value: ',000000000001,0000000001,2,1,1,1,44166174323,1,1,0722919262,1,10722919263,26-01-200617:29:52,+04,0000013879,'
+        - action:
+          - start-timer:
+    - receive:
+        channel: channel-1
+        body:
+        - action:
+          - stop-timer:
+        - command:
+            name: NewCallResponse
+        - action:
+          - store:
+              name: SESSION-ID
+              entity: SDPTransactionId-12
+    - wait-ms:
+        value: 2000
+    - send:
+        channel: channel-1
+        body:
+        - action:
+          - restore:
+              name: SESSION-ID
+              entity: SDPTransactionId-12
+        - command:
+            name: CallerReleased
+            body:
+            - parameter:
+                name: body
+                value: ',000000000001,0000000002,0722919263,0722919262,26-01-200617:29:52,+04,3,0,1,'
+    - receive:
+        channel: channel-1
+        body:
+        - command:
+            name: BalanceUpdate
+  - default:
+    - receive:
+        channel: channel-1
+        body:
+        - command:
+            name: Watchdog
+        - action:
+          - store:
+              name: SESSION-ID-WATCH
+              entity: body
+              begin: 1
+              end: 2
+    - send:
+        channel: channel-1
+        body:
+        - action:
+          - restore:
+              name: SESSION-ID-WATCH
+              entity: SDPTransactionId-1
+        - command:
+            name: WatchdogResponse
+            body:
+            - parameter:
+                name: body
+                value: ',0,0,'

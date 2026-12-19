@@ -1,0 +1,95 @@
+scenario:
+- counter:
+  - counterdef:
+      name: callid-counter
+      init: 0
+- traffic:
+  - send:
+      channel: channel-1
+      body:
+      - action:
+        - inc-counter:
+            name: callid-counter
+        - set-value:
+            name: call-id
+            format: $(callid-counter)@127.0.0.1
+      - message:
+        - CDATA: |-
+            INVITE sip:$(param_call-id-addr) SIP/2.0
+                     Via: $(param_via)
+                     From: $(param_from)
+                     To: $(param_to)
+                     Call-ID: 2963313058@north.east.isi.edu
+                     CSeq: 1 INVITE
+                     Subject: SIP will be discussed, too
+                     Content-Type: application/sdp
+                     Content-Length: 187
+        - CDATA: "v=0\n              o=user1 53655765 2353687637 IN IP4 155.208.221.173\n              s=Mbone Audio\n              i=Discussion of Mbone Engineering Issues\n              e=mbone@somewhere.com\n              c=IN IP4 155.208.221.173\n              t=0 0\n              m=audio 3456 RTP/AVP 0\n\t      a=rtpmap:0 PCMU/8000"
+      - action:
+        - store:
+            name: SID
+            entity: call-id
+  - receive:
+      channel: channel-1
+      body:
+      - message:
+        - CDATA: |-
+            SIP/2.0 180 Ringing
+                     Via: SIP/2.0/UDP north.east.isi.edu
+                     From: Mark Handley <sip:mjh@isi.edu>
+                     To: Eve Schooler <sip:schooler@caltech.edu> ;tag=9883472
+                     Call-ID: 2963313058@north.east.isi.edu
+                     CSeq: 1 INVITE
+  - receive:
+      channel: channel-1
+      body:
+      - message:
+        - CDATA: |-
+            SIP/2.0 200 OK
+                          Via: SIP/2.0/UDP north.east.isi.edu
+                          From: Mark Handley <sip:mjh@isi.edu>
+                          To: Eve Schooler <sip:schooler@caltech.edu> ;tag=9883472
+                          Call-ID: 2963313058@north.east.isi.edu
+                          CSeq: 1 INVITE
+                          Contact: sip:es@jove.cs.caltech.edu
+  - send:
+      channel: channel-1
+      body:
+      - action:
+        - restore:
+            name: SID
+            entity: call-id
+      - message:
+        - CDATA: |-
+            ACK sip:$(param_call-id-addr) SIP/2.0
+                     Via: $(param_via)
+                     From: $(param_from)
+                     To: $(param_to)
+                     Call-ID: 2963313058@north.east.isi.edu
+                     CSeq: 1 ACK
+  - send:
+      channel: channel-1
+      body:
+      - action:
+        - restore:
+            name: SID
+            entity: call-id
+      - message:
+        - CDATA: |-
+            BYE sip:$(param_call-id-addr) SIP/2.0
+                     Via: $(param_via)
+                     From: $(param_from)
+                     To: $(param_to)
+                     Call-ID:  2963313058@north.east.isi.edu
+                     CSeq:     2 BYE
+  - receive:
+      channel: channel-1
+      body:
+      - message:
+        - CDATA: |-
+            SIP/2.0 200 OK
+                     Via:      SIP/2.0/UDP c.bell-tel.com
+                     From:     A. Bell <sip:a.g.bell@bell-tel.com>
+                     To:       T. Watson <sip:t.watson@ieee.org>;tag=35253448
+                     Call-ID:  2963313058@north.east.isi.edu
+                     CSeq:     2 BYE

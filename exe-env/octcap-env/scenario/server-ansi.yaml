@@ -1,0 +1,83 @@
+scenario:
+- counter:
+  - counterdef:
+      name: server-uid-counter
+      init: 1
+- traffic:
+  - receive:
+      channel: channel-1
+      body:
+      - primitive:
+          name: TC_QUERY_W_PERM
+          o-address-pc: $(dest-address-pc)
+          o-address-ssn: $(dest-address-ssn)
+          d-address-pc: $(orig-address-pc)
+          d-address-ssn: $(orig-address-ssn)
+          body:
+          - component:
+              name: TC_INVOKE_L
+              instance: InitialDP-data
+              class: 1
+              operation-code: 25602
+              operation-data: 0x308188990000
+      - action:
+        - start-timer:
+        - set-value:
+            name: uid
+            format: $(server-uid-counter)
+        - store:
+            name: SERVER-UID
+            entity: uid
+        - store:
+            name: SERVER-PID
+            entity: pid
+        - inc-counter:
+            name: server-uid-counter
+  - send:
+      channel: channel-1
+      body:
+      - action:
+        - restore:
+            name: SERVER-UID
+            entity: uid
+        - restore:
+            name: SERVER-PID
+            entity: pid
+      - primitive:
+          name: TC_RESPONSE
+          body:
+          - component:
+              name: TC_INVOKE_L
+              instance: InitialDP-2-data
+              class: 2
+              timeout: 60000
+              invoke-id: 1
+              operation-code: 26113
+              operation-data: 0x3081889900501400
+      - action:
+        - stop-timer:
+- default:
+    behaviour: success
+    body:
+    - receive:
+        channel: channel-1
+        body:
+        - primitive:
+            name: SCCP_USER_STATUS
+- default:
+  - receive:
+      channel: channel-1
+      body:
+      - primitive:
+          name: NO_PRIMITIVE
+          body:
+          - component:
+              name: TC_L_CANCEL
+- default:
+    behaviour: failed
+    body:
+    - receive:
+        channel: channel-1
+        body:
+        - primitive:
+            name: TC_P_ABORT

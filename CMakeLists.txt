@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.13)
 
-project(seagull VERSION 1.8.3 LANGUAGES C CXX)
+project(seagull VERSION 1.8.4 LANGUAGES C CXX)
 
 # ---------------------------------------------------------------------------
 # This CMake build mirrors the original (now removed) build.ksh / build.conf
@@ -122,6 +122,22 @@ set(SEAGULL_MODULES
   generator-ext-AgnerLib generator-scenario external-data xml-parser
   generator-stats parser-frame filter-frame command-actions generator-control)
 
+option(SEAGULL_WITH_YAML
+  "Build YAML scenario/config support via libyaml (needs libyaml headers)" OFF)
+
+if(SEAGULL_WITH_YAML)
+  find_path(YAML_INCLUDE_DIR NAMES yaml.h)
+  find_library(YAML_LIBRARY NAMES yaml)
+  if(NOT YAML_INCLUDE_DIR OR NOT YAML_LIBRARY)
+    message(FATAL_ERROR
+      "SEAGULL_WITH_YAML is ON but libyaml headers/library were not found. "
+      "Install them (apt install libyaml-dev / apk add yaml-dev) or "
+      "configure with -DSEAGULL_WITH_YAML=OFF.")
+  endif()
+  list(APPEND SEAGULL_MODULES yaml-parser)
+  message(STATUS "YAML support enabled (${YAML_LIBRARY})")
+endif()
+
 seagull_collect_sources(SEAGULL_SRCS ${SEAGULL_MODULES})
 seagull_module_includes(SEAGULL_INC ${SEAGULL_MODULES})
 
@@ -160,6 +176,26 @@ target_compile_definitions(seagull PRIVATE
 # while our lexer is compiled as C++ and exports a mangled one.
 target_link_libraries(seagull PRIVATE seagull_compat pthread dl)
 target_link_options(seagull PRIVATE -rdynamic)
+
+if(SEAGULL_WITH_YAML)
+  target_compile_definitions(seagull PRIVATE SEAGULL_WITH_YAML)
+  target_include_directories(seagull PRIVATE ${YAML_INCLUDE_DIR})
+  target_link_libraries(seagull PRIVATE ${YAML_LIBRARY})
+
+  add_executable(xml2yaml
+    tool-xml2yaml/xml2yaml.cpp
+    xml-parser/C_XmlData.cpp
+    xml-parser/C_XmlParser.cpp
+    yaml-parser/C_YamlParser.cpp
+    generator-core/GeneratorTrace.cpp
+    generator-common/TimeUtils.cpp
+    ${GEN_DIR}/y.tab.c
+    ${GEN_DIR}/lex.yy.c)
+  target_include_directories(xml2yaml PRIVATE
+    common xml-parser yaml-parser generator-core generator-common
+    ${GEN_DIR} ${YAML_INCLUDE_DIR})
+  target_link_libraries(xml2yaml PRIVATE seagull_compat ${YAML_LIBRARY})
+endif()
 
 # ---------------------------------------------------------------------------
 # BUILD_2 / 5 / 6 / 7 / 12: shared plugin libraries

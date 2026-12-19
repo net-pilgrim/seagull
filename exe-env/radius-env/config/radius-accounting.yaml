@@ -1,0 +1,557 @@
+protocol:
+  name: radius-accounting-v1
+  type: binary
+  body:
+  - types:
+    - typedef:
+        name: Octet
+        type: number
+        size: 1
+        unit: octet
+    - typedef:
+        name: Integer32
+        type: signed
+        size: 4
+        unit: octet
+    - typedef:
+        name: Unsigned32
+        type: number
+        size: 4
+        unit: octet
+    - typedef:
+        name: Address
+        type: number
+        size: 4
+        unit: octet
+    - typedef:
+        name: Time
+        type: number
+        size: 4
+        unit: octet
+    - typedef:
+        name: String
+        type: string
+        unit: octet
+    - typedef:
+        name: Text
+        type: string
+        unit: octet
+    - typedef:
+        name: Grouped
+        type: grouped
+    - typedef:
+        name: Octet_16
+        type: string
+        size: 16
+        unit: octet
+    - typedef:
+        name: AddressV6
+        type: string
+        size: 16
+        unit: octet
+    - typedef:
+        name: InterfaceId
+        type: string
+        size: 8
+        unit: octet
+  - header:
+      name: Message
+      length: Length
+      type: Code
+      body:
+      - fielddef:
+          name: Code
+          size: 1
+          unit: octet
+      - fielddef:
+          name: Identifier
+          size: 1
+          unit: octet
+      - fielddef:
+          name: Length
+          size: 2
+          unit: octet
+      - fielddef:
+          name: Authenticator
+          type: Octet_16
+  - body:
+    - header:
+        name: Attribute
+        length: Attr-Length
+        type: Attr-Type
+        body:
+        - fielddef:
+            name: Attr-Type
+            size: 1
+            unit: octet
+        - fielddef:
+            name: Attr-Length
+            size: 1
+            unit: octet
+  - dictionary:
+    - Attribute:
+      - define:
+          name: User-Name
+          type: String
+          body:
+          - setfield:
+              name: Attr-Type
+              value: 1
+      - define:
+          name: User-Password
+          type: String
+          body:
+          - setfield:
+              name: Attr-Type
+              value: 2
+      - define:
+          name: CHAP-Password
+          type: String
+          body:
+          - setfield:
+              name: Attr-Type
+              value: 3
+      - define:
+          name: NAS-IP-Address
+          type: Address
+          body:
+          - setfield:
+              name: Attr-Type
+              value: 4
+      - define:
+          name: NAS-Port
+          type: Integer32
+          body:
+          - setfield:
+              name: Attr-Type
+              value: 5
+      - define:
+          name: Service-Type
+          type: Integer32
+          body:
+          - setfield:
+              name: Attr-Type
+              value: 6
+      - define:
+          name: Framed-Protocol
+          type: Integer32
+          body:
+          - setfield:
+              name: Attr-Type
+              value: 7
+      - define:
+          name: Framed-IP-Address
+          type: Address
+          body:
+          - setfield:
+              name: Attr-Type
+              value: 8
+      - define:
+          name: Framed-IP-Netmask
+          type: Address
+          body:
+          - setfield:
+              name: Attr-Type
+              value: 9
+      - define:
+          name: Framed-Routing
+          type: Integer32
+          body:
+          - setfield:
+              name: Attr-Type
+              value: 10
+      - define:
+          name: Filter-Id
+          type: Text
+          body:
+          - setfield:
+              name: Attr-Type
+              value: 11
+      - define:
+          name: Framed-MTU
+          type: Integer32
+          body:
+          - setfield:
+              name: Attr-Type
+              value: 12
+      - define:
+          name: Framed-Compression
+          type: Integer32
+          body:
+          - setfield:
+              name: Attr-Type
+              value: 13
+      - define:
+          name: Login-IP-Host
+          type: Address
+          body:
+          - setfield:
+              name: Attr-Type
+              value: 14
+      - define:
+          name: Login-Service
+          type: Integer32
+          body:
+          - setfield:
+              name: Attr-Type
+              value: 15
+      - define:
+          name: Login-TCP-Port
+          type: Integer32
+          body:
+          - setfield:
+              name: Attr-Type
+              value: 16
+      - define:
+          name: Reply-Message
+          type: Text
+          body:
+          - setfield:
+              name: Attr-Type
+              value: 18
+      - define:
+          name: Callback-Number
+          type: String
+          body:
+          - setfield:
+              name: Attr-Type
+              value: 19
+      - define:
+          name: Callback-Id
+          type: String
+          body:
+          - setfield:
+              name: Attr-Type
+              value: 20
+      - define:
+          name: Framed-Route
+          type: Text
+          body:
+          - setfield:
+              name: Attr-Type
+              value: 22
+      - define:
+          name: Framed-IPX-Network
+          type: Integer32
+          body:
+          - setfield:
+              name: Attr-Type
+              value: 23
+      - define:
+          name: State
+          type: String
+          body:
+          - setfield:
+              name: Attr-Type
+              value: 24
+      - define:
+          name: Class
+          type: String
+          body:
+          - setfield:
+              name: Attr-Type
+              value: 25
+      - define:
+          name: Vendor-Specific
+          type: String
+          body:
+          - setfield:
+              name: Attr-Type
+              value: 26
+      - define:
+          name: Session-Timeout
+          type: Integer32
+          body:
+          - setfield:
+              name: Attr-Type
+              value: 27
+      - define:
+          name: Idle-Timeout
+          type: Integer32
+          body:
+          - setfield:
+              name: Attr-Type
+              value: 28
+      - define:
+          name: Terminate-Action
+          type: Integer32
+          body:
+          - setfield:
+              name: Attr-Type
+              value: 29
+      - define:
+          name: Called-Station-Id
+          type: String
+          body:
+          - setfield:
+              name: Attr-Type
+              value: 30
+      - define:
+          name: Calling-Station-Id
+          type: String
+          body:
+          - setfield:
+              name: Attr-Type
+              value: 31
+      - define:
+          name: NAS-Identifier
+          type: String
+          body:
+          - setfield:
+              name: Attr-Type
+              value: 32
+      - define:
+          name: Proxy-State
+          type: String
+          body:
+          - setfield:
+              name: Attr-Type
+              value: 33
+      - define:
+          name: Login-LAT-Service
+          type: String
+          body:
+          - setfield:
+              name: Attr-Type
+              value: 34
+      - define:
+          name: Login-LAT-Node
+          type: String
+          body:
+          - setfield:
+              name: Attr-Type
+              value: 35
+      - define:
+          name: Login-LAT-Group
+          type: String
+          body:
+          - setfield:
+              name: Attr-Type
+              value: 36
+      - define:
+          name: Framed-AppleTalk-Link
+          type: Integer32
+          body:
+          - setfield:
+              name: Attr-Type
+              value: 37
+      - define:
+          name: Framed-AppleTalk-Network
+          type: Integer32
+          body:
+          - setfield:
+              name: Attr-Type
+              value: 38
+      - define:
+          name: Framed-AppleTalk-Zone
+          type: Integer32
+          body:
+          - setfield:
+              name: Attr-Type
+              value: 39
+      - define:
+          name: CHAP-Challenge
+          type: String
+          body:
+          - setfield:
+              name: Attr-Type
+              value: 60
+      - define:
+          name: NAS-Port-Type
+          type: Integer32
+          body:
+          - setfield:
+              name: Attr-Type
+              value: 61
+      - define:
+          name: Port-Limit
+          type: Integer32
+          body:
+          - setfield:
+              name: Attr-Type
+              value: 62
+      - define:
+          name: Login-LAT-Port
+          type: String
+          body:
+          - setfield:
+              name: Attr-Type
+              value: 63
+      - define:
+          name: Acct-Status-Type
+          type: Integer32
+          body:
+          - setfield:
+              name: Attr-Type
+              value: 40
+      - define:
+          name: Acct-Delay-Time
+          type: Integer32
+          body:
+          - setfield:
+              name: Attr-Type
+              value: 41
+      - define:
+          name: Acct-Input-Octets
+          type: Integer32
+          body:
+          - setfield:
+              name: Attr-Type
+              value: 42
+      - define:
+          name: Acct-Ouput-Octets
+          type: Integer32
+          body:
+          - setfield:
+              name: Attr-Type
+              value: 43
+      - define:
+          name: Acct-Session-Id
+          type: Text
+          body:
+          - setfield:
+              name: Attr-Type
+              value: 44
+      - define:
+          name: Acct-Authentic
+          type: Integer32
+          body:
+          - setfield:
+              name: Attr-Type
+              value: 45
+      - define:
+          name: Acct-Session-Time
+          type: Integer32
+          body:
+          - setfield:
+              name: Attr-Type
+              value: 46
+      - define:
+          name: Acct-Input-Packets
+          type: Integer32
+          body:
+          - setfield:
+              name: Attr-Type
+              value: 47
+      - define:
+          name: Acct-Output-Packets
+          type: Integer32
+          body:
+          - setfield:
+              name: Attr-Type
+              value: 48
+      - define:
+          name: Acct-Terminate-Cause
+          type: Integer32
+          body:
+          - setfield:
+              name: Attr-Type
+              value: 49
+      - define:
+          name: Acct-Multi-Session-Id
+          type: String
+          body:
+          - setfield:
+              name: Attr-Type
+              value: 50
+      - define:
+          name: Acct-Link-Count
+          type: Integer32
+          body:
+          - setfield:
+              name: Attr-Type
+              value: 51
+      - define:
+          name: NAS-IPv6-Address
+          type: AddressV6
+          body:
+          - setfield:
+              name: Attr-Type
+              value: 95
+      - define:
+          name: Framed-Interace-Id
+          type: InterfaceId
+          body:
+          - setfield:
+              name: Attr-Type
+              value: 96
+      - define:
+          name: Framed-IPv6-Prefix
+          type: String
+          body:
+          - setfield:
+              name: Attr-Type
+              value: 97
+      - define:
+          name: Login-IPv6-Host
+          type: AddressV6
+          body:
+          - setfield:
+              name: Attr-Type
+              value: 98
+      - define:
+          name: Framed-IPv6-Route
+          type: Text
+          body:
+          - setfield:
+              name: Attr-Type
+              value: 99
+      - define:
+          name: Framed-IPv6-Pool
+          type: String
+          body:
+          - setfield:
+              name: Attr-Type
+              value: 100
+    - Message:
+        session-id: Acct-Session-Id
+        out-of-session-id: Authenticator
+        body:
+        - define:
+            name: Access-Request
+            body:
+            - setfield:
+                name: Code
+                value: 1
+        - define:
+            name: Access-Accept
+            body:
+            - setfield:
+                name: Code
+                value: 2
+        - define:
+            name: Access-Reject
+            body:
+            - setfield:
+                name: Code
+                value: 3
+        - define:
+            name: Access-Challenge
+            body:
+            - setfield:
+                name: Code
+                value: 11
+        - define:
+            name: Status-Server
+            body:
+            - setfield:
+                name: Code
+                value: 12
+        - define:
+            name: Status-Client
+            body:
+            - setfield:
+                name: Code
+                value: 13
+        - define:
+            name: Accounting-Request
+            body:
+            - setfield:
+                name: Code
+                value: 4
+        - define:
+            name: Accounting-Response
+            body:
+            - setfield:
+                name: Code
+                value: 5

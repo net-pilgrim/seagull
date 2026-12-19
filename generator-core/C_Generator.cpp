@@ -19,6 +19,9 @@
 
 #include "C_Generator.hpp"
 #include "C_XmlParser.hpp"
+#ifdef SEAGULL_WITH_YAML
+#include "C_YamlParser.hpp"
+#endif
 #include "Utils.hpp"
 #include "TimeUtils.hpp"
 #include "GeneratorTrace.hpp"
@@ -38,7 +41,21 @@
 #include "string_t.hpp"
 #include "iostream_t.hpp"
 
+#include <cctype>
 #include <cstdlib>
+
+static bool is_yaml_file_ext(const string_t &P_name) {
+  size_t L_dot = P_name.rfind('.');
+  if (L_dot == string_t::npos) {
+    return false;
+  }
+  string_t L_ext = P_name.substr(L_dot + 1);
+  for (size_t L_i = 0; L_i < L_ext.size(); ++L_i) {
+    L_ext[L_i] = static_cast<char>(
+        std::tolower(static_cast<unsigned char>(L_ext[L_i])));
+  }
+  return (L_ext == "yaml" || L_ext == "yml");
+}
 
 #define MAX_CHAR_BUFFER_SIZE          256
 #define MAX_DATA_BUFFER_SIZE          4096
@@ -524,8 +541,52 @@ T_GeneratorError C_Generator::InitProcedure() {
     }
     L_file_all[L_i] = L_scen_file;
 
-    m_xml_data = L_parser.parse(L_number_file, L_file_all, &L_error);
-    
+    bool L_has_yaml = false;
+    for (int L_k = 0; L_k < L_number_file; ++L_k) {
+      if (is_yaml_file_ext(L_file_all[L_k])) {
+        L_has_yaml = true;
+        break;
+      }
+    }
+
+    if (!L_has_yaml) {
+      m_xml_data = L_parser.parse(L_number_file, L_file_all, &L_error);
+    } else {
+#ifdef SEAGULL_WITH_YAML
+      C_YamlParser L_yamlParser;
+      NEW_VAR(m_xml_data, C_XmlData((char*)""));
+      for (int L_k = 0; L_k < L_number_file; ++L_k) {
+        if (is_yaml_file_ext(L_file_all[L_k])) {
+          if (L_yamlParser.parse_file(L_file_all[L_k], m_xml_data) != 0) {
+            L_error = -1;
+            break;
+          }
+        } else {
+          C_XmlData *L_tmp = L_parser.parse(1, &L_file_all[L_k], &L_error);
+          if (L_error != 0 || L_tmp == NULL) {
+            L_error = -1;
+            DELETE_VAR(L_tmp);
+            break;
+          }
+          T_pXmlData_List L_subs = L_tmp->get_sub_data();
+          for (T_XmlData_List::iterator L_sit = L_subs->begin();
+               L_sit != L_subs->end(); ++L_sit) {
+            m_xml_data->add_sub_data(*L_sit);
+          }
+          L_subs->clear();
+          DELETE_VAR(L_tmp);
+        }
+      }
+      if (L_error != 0) {
+        DELETE_VAR(m_xml_data);
+      }
+#else
+      GEN_ERROR(E_GEN_FATAL_ERROR,
+                "YAML input requires building Seagull with -DSEAGULL_WITH_YAML=ON");
+      L_error = -1;
+#endif
+    }
+
     DELETE_TABLE(L_file_all);
 
     if (L_error != 0) {

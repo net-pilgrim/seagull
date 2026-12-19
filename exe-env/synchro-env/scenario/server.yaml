@@ -1,0 +1,43 @@
+scenario:
+- init:
+  - receive:
+      channel: channel-1
+      body:
+      - command-synchro:
+          name: CMD_INITSYNCHRO
+      - action:
+        - store:
+            name: SESSION-ID
+            entity: user-id-1
+  - send:
+      channel: channel-1
+      body:
+      - action:
+        - restore:
+            name: SESSION-ID
+            entity: user-id-1
+      - command-synchro:
+          name: CMD_INITSYNCHRO
+- traffic:
+  - receive:
+      channel: channel-1
+      body:
+      - command-synchro:
+          name: CMD_CALLCREATE
+      - action:
+        - store:
+            name: SESSION-ID
+            entity: user-id-1
+  - send:
+      channel: channel-1
+      body:
+      - action:
+        - restore:
+            name: SESSION-ID
+            entity: user-id-1
+      - command-synchro:
+          name: CMD_CALLCREATE
+          body:
+          - parameter:
+              name: field-bin-1-data
+              value: 0x12

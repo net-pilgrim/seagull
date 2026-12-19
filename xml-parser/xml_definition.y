@@ -40,6 +40,7 @@
   extern int  yylex () ;
   extern void yyerror (const char*) ;
 #endif 
+  extern void xml_lexer_reset (FILE *P_fd) ;
 
 %}
 
@@ -159,9 +160,13 @@ int parser_start (FILE *P_fd, C_XmlParser *P_parser) {
   int   L_parse_result ;
 
   XmlParserClass = P_parser ;
-  yyin = P_fd ;
+  xml_lexer_reset(P_fd) ;
 
   L_parse_result = yyparse () ;
+  if (yyin != NULL) {
+    fclose(yyin) ;
+    yyin = NULL ;
+  }
 
   if (L_parse_result != 0) {
     GEN_ERROR(E_GEN_FATAL_ERROR, "Syntax error on file [" 

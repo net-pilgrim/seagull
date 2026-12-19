@@ -1,0 +1,595 @@
+protocol:
+  name: DCC Protocol - v1.3
+  type: binary
+  length: header-excluded
+  body:
+  - types:
+    - typedef:
+        name: Char
+        type: signed
+        size: 1
+        unit: octet
+    - typedef:
+        name: Short
+        type: signed
+        size: 2
+        unit: octet
+    - typedef:
+        name: Integer
+        type: signed
+        size: 4
+        unit: octet
+    - typedef:
+        name: TimeStamp
+        type: signed
+        size: 4
+        unit: octet
+    - typedef:
+        name: String
+        type: string
+        unit: octet
+    - typedef:
+        name: DialogStruct
+        type: composed
+        unit: octet
+  - header:
+      name: DCCMessage
+      length: msgLength
+      type: Msg_type
+      body:
+      - fielddef:
+          name: msgTag
+          size: 2
+          unit: octet
+      - fielddef:
+          name: msgLength
+          size: 2
+          unit: octet
+  - body:
+    - header:
+        name: TLV
+        length: lengthContent
+        type: tag
+        body:
+        - fielddef:
+            name: tag
+            size: 2
+            unit: octet
+        - fielddef:
+            name: lengthContent
+            size: 2
+            unit: octet
+  - dictionary:
+    - TLV:
+      - define:
+          name: Msg_type
+          type: Char
+          body:
+          - setfield:
+              name: tag
+              value: 0x0101
+      - define:
+          name: Server_hostname
+          type: String
+          body:
+          - setfield:
+              name: tag
+              value: 0x0502
+      - define:
+          name: Client_hostname
+          type: String
+          body:
+          - setfield:
+              name: tag
+              value: 0x0503
+      - define:
+          name: Protocol_version
+          type: String
+          body:
+          - setfield:
+              name: tag
+              value: 0x0504
+      - define:
+          name: Error_code
+          type: Char
+          body:
+          - setfield:
+              name: tag
+              value: 0x0105
+      - define:
+          name: Sequence_number
+          type: Short
+          body:
+          - setfield:
+              name: tag
+              value: 0x0206
+      - define:
+          name: Dialog_id
+          type: DialogStruct
+          body:
+          - setfield:
+              name: tag
+              value: 0x0507
+      - define:
+          name: Start_time
+          type: TimeStamp
+          body:
+          - setfield:
+              name: tag
+              value: 0x0408
+      - define:
+          name: Time_zone_offset
+          type: Integer
+          body:
+          - setfield:
+              name: tag
+              value: 0x0309
+      - define:
+          name: Service_ID
+          type: Integer
+          body:
+          - setfield:
+              name: tag
+              value: 0x030A
+      - define:
+          name: Service_group
+          type: Integer
+          body:
+          - setfield:
+              name: tag
+              value: 0x030B
+      - define:
+          name: Service_class
+          type: String
+          body:
+          - setfield:
+              name: tag
+              value: 0x050C
+      - define:
+          name: Service_call_type
+          type: Integer
+          body:
+          - setfield:
+              name: tag
+              value: 0x030D
+      - define:
+          name: Service_revision
+          type: String
+          body:
+          - setfield:
+              name: tag
+              value: 0x050E
+      - define:
+          name: Subscriber_id1
+          type: String
+          body:
+          - setfield:
+              name: tag
+              value: 0x050F
+      - define:
+          name: Subscriber_id1_nature
+          type: Char
+          body:
+          - setfield:
+              name: tag
+              value: 0x0110
+      - define:
+          name: Subscriber_id2
+          type: String
+          body:
+          - setfield:
+              name: tag
+              value: 0x0511
+      - define:
+          name: Subscriber_id2_nature
+          type: Char
+          body:
+          - setfield:
+              name: tag
+              value: 0x0112
+      - define:
+          name: Service_type
+          type: Integer
+          body:
+          - setfield:
+              name: tag
+              value: 0x0313
+      - define:
+          name: Volume_requested
+          type: Integer
+          body:
+          - setfield:
+              name: tag
+              value: 0x0314
+      - define:
+          name: Volume_requested_unit
+          type: Char
+          body:
+          - setfield:
+              name: tag
+              value: 0x0115
+      - define:
+          name: Size_requested
+          type: Integer
+          body:
+          - setfield:
+              name: tag
+              value: 0x0316
+      - define:
+          name: Size_requested_unit
+          type: Char
+          body:
+          - setfield:
+              name: tag
+              value: 0x0117
+      - define:
+          name: Extension_field
+          type: String
+          body:
+          - setfield:
+              name: tag
+              value: 0x0518
+      - define:
+          name: Tariff_code
+          type: String
+          body:
+          - setfield:
+              name: tag
+              value: 0x0519
+      - define:
+          name: Volume_granted
+          type: Integer
+          body:
+          - setfield:
+              name: tag
+              value: 0x031A
+      - define:
+          name: Volume_granted_unit
+          type: Char
+          body:
+          - setfield:
+              name: tag
+              value: 0x011B
+      - define:
+          name: Size_granted
+          type: Integer
+          body:
+          - setfield:
+              name: tag
+              value: 0x031C
+      - define:
+          name: Size_granted_unit
+          type: Char
+          body:
+          - setfield:
+              name: tag
+              value: 0x011D
+      - define:
+          name: Balance_initial
+          type: Integer
+          body:
+          - setfield:
+              name: tag
+              value: 0x031E
+      - define:
+          name: Balance_remaining
+          type: Integer
+          body:
+          - setfield:
+              name: tag
+              value: 0x031F
+      - define:
+          name: Balance_precision
+          type: Char
+          body:
+          - setfield:
+              name: tag
+              value: 0x0120
+      - define:
+          name: Balance_type
+          type: Short
+          body:
+          - setfield:
+              name: tag
+              value: 0x0221
+      - define:
+          name: Expiry_days_rem
+          type: Short
+          body:
+          - setfield:
+              name: tag
+              value: 0x0222
+      - define:
+          name: Last_token
+          type: Char
+          body:
+          - setfield:
+              name: tag
+              value: 0x0123
+      - define:
+          name: Free_call
+          type: Char
+          body:
+          - setfield:
+              name: tag
+              value: 0x0124
+      - define:
+          name: Subscriber_language
+          type: Char
+          body:
+          - setfield:
+              name: tag
+              value: 0x0125
+      - define:
+          name: Message_info
+          type: String
+          body:
+          - setfield:
+              name: tag
+              value: 0x0526
+      - define:
+          name: Message_info_type
+          type: Char
+          body:
+          - setfield:
+              name: tag
+              value: 0x0127
+      - define:
+          name: New_destination_address
+          type: String
+          body:
+          - setfield:
+              name: tag
+              value: 0x0528
+      - define:
+          name: New_destination_nature
+          type: Char
+          body:
+          - setfield:
+              name: tag
+              value: 0x0129
+      - define:
+          name: Connect_time
+          type: TimeStamp
+          body:
+          - setfield:
+              name: tag
+              value: 0x042A
+      - define:
+          name: Elapsed_time
+          type: TimeStamp
+          body:
+          - setfield:
+              name: tag
+              value: 0x042B
+      - define:
+          name: Volume_not_consumed
+          type: Integer
+          body:
+          - setfield:
+              name: tag
+              value: 0x032C
+      - define:
+          name: Volume_not_consumed_unit
+          type: Char
+          body:
+          - setfield:
+              name: tag
+              value: 0x012D
+      - define:
+          name: Size_not_consumed
+          type: Integer
+          body:
+          - setfield:
+              name: tag
+              value: 0x032E
+      - define:
+          name: Size_not_consumed_unit
+          type: Char
+          body:
+          - setfield:
+              name: tag
+              value: 0x012F
+      - define:
+          name: Total_Volume_consumed
+          type: Integer
+          body:
+          - setfield:
+              name: tag
+              value: 0x0339
+      - define:
+          name: Total_Volume_consumed_unit
+          type: Char
+          body:
+          - setfield:
+              name: tag
+              value: 0x013A
+      - define:
+          name: Total_Size_consumed
+          type: Integer
+          body:
+          - setfield:
+              name: tag
+              value: 0x033B
+      - define:
+          name: Total_Size_consumed_unit
+          type: Char
+          body:
+          - setfield:
+              name: tag
+              value: 0x013C
+      - define:
+          name: End_reason
+          type: Char
+          body:
+          - setfield:
+              name: tag
+              value: 0x0130
+      - define:
+          name: Apn
+          type: String
+          body:
+          - setfield:
+              name: tag
+              value: 0x0531
+      - define:
+          name: Gateway_address
+          type: String
+          body:
+          - setfield:
+              name: tag
+              value: 0x0532
+      - define:
+          name: Gateway_address_nature
+          type: Char
+          body:
+          - setfield:
+              name: tag
+              value: 0x0133
+      - define:
+          name: Sgsn_address
+          type: String
+          body:
+          - setfield:
+              name: tag
+              value: 0x0534
+      - define:
+          name: Sgsn_address_nature
+          type: Char
+          body:
+          - setfield:
+              name: tag
+              value: 0x0135
+      - define:
+          name: Refund_indicator
+          type: Char
+          body:
+          - setfield:
+              name: tag
+              value: 0x0136
+      - define:
+          name: Volume_not_refunded
+          type: Integer
+          body:
+          - setfield:
+              name: tag
+              value: 0x0337
+      - define:
+          name: Volume_not_refunded_unit
+          type: Char
+          body:
+          - setfield:
+              name: tag
+              value: 0x0138
+    - DCCMessage:
+        session-id: Dialog_id
+        out-of-session-id: Server_hostname
+        body:
+        - define:
+            name: DCC_StartUp_req
+            body:
+            - setfield:
+                name: msgTag
+                value: 0xFFFF
+            - TLV:
+                name: Msg_type
+                value: 0x01
+        - define:
+            name: DCC_StartUp_response
+            body:
+            - setfield:
+                name: msgTag
+                value: 0xFFFF
+            - TLV:
+                name: Msg_type
+                value: 0x02
+        - define:
+            name: DCC_ShutDown_req
+            body:
+            - setfield:
+                name: msgTag
+                value: 0xFFFF
+            - TLV:
+                name: Msg_type
+                value: 0x03
+        - define:
+            name: DCC_ShutDown_response
+            body:
+            - setfield:
+                name: msgTag
+                value: 0xFFFF
+            - TLV:
+                name: Msg_type
+                value: 0x04
+        - define:
+            name: DCC_KeepAlive_req
+            body:
+            - setfield:
+                name: msgTag
+                value: 0xFFFF
+            - TLV:
+                name: Msg_type
+                value: 0x05
+        - define:
+            name: DCC_KeepAlive_response
+            body:
+            - setfield:
+                name: msgTag
+                value: 0xFFFF
+            - TLV:
+                name: Msg_type
+                value: 0x06
+        - define:
+            name: DCC_Authorize_req
+            body:
+            - setfield:
+                name: msgTag
+                value: 0xFFFF
+            - TLV:
+                name: Msg_type
+                value: 0x07
+        - define:
+            name: DCC_Authorize_conf
+            body:
+            - setfield:
+                name: msgTag
+                value: 0xFFFF
+            - TLV:
+                name: Msg_type
+                value: 0x08
+        - define:
+            name: DCC_Authorize_reject
+            body:
+            - setfield:
+                name: msgTag
+                value: 0xFFFF
+            - TLV:
+                name: Msg_type
+                value: 0x09
+        - define:
+            name: DCC_ReAuthorize_req
+            body:
+            - setfield:
+                name: msgTag
+                value: 0xFFFF
+            - TLV:
+                name: Msg_type
+                value: 0x0A
+        - define:
+            name: DCC_End_req
+            body:
+            - setfield:
+                name: msgTag
+                value: 0xFFFF
+            - TLV:
+                name: Msg_type
+                value: 0x0B
+        - define:
+            name: DCC_End_ack
+            body:
+            - setfield:
+                name: msgTag
+                value: 0xFFFF
+            - TLV:
+                name: Msg_type
+                value: 0x0C

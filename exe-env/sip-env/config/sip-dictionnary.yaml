@@ -1,0 +1,510 @@
+protocol:
+  name: sip-protocol
+  type: text
+  filter: lib=libparser_xml.so;function=filter_xml
+  field-separator: "\r\n"
+  body-separator: "\r\n"
+  body:
+  - configuration-parameters:
+  - types:
+  - body-method:
+    - defmethod:
+        name: body-with-content-length
+        method: length
+        param: content-length
+        default: yes
+    - defmethod:
+        name: body-to-be-parsed
+        method: parser
+        param: lib=libparser_xml.so;function=parse_xml
+  - header:
+      name: message
+      type: type
+      body:
+      - fielddef:
+          name: type
+          body:
+          - regexp:
+              name: request-type
+              expr: '[[:space:]]*([^ ]+)[[:space:]]+[^ ]+[[:space:]]+SIP\/2\.0[[:space:]]*$'
+              nbexpr: 2
+              line: 0
+              subexpr: 1
+          - regexp:
+              name: answer-type
+              expr: SIP\/2\.0[[:space:]]+([0-9]+)[[:space:]]+
+              nbexpr: 2
+              line: 0
+              subexpr: 1
+      - fielddef:
+          name: content-length
+          format: "content-length: $(field-value)\r\n"
+          body:
+          - regexp:
+              name: cl
+              expr: "[Cc][Oo][Nn][Tt][Ee][Nn][Tt]-[Ll][Ee][Nn][Gg][Tt][Hh][ \t]*:[ \t]*([!-}]*).*$"
+              nbexpr: 2
+              subexpr: 1
+      - fielddef:
+          name: content-type
+          body:
+          - regexp:
+              name: ct
+              expr: "[Cc][Oo][Nn][Tt][Ee][Nn][Tt]-[Tt][Yy][Pp][Ee][ \t]*:[ \t]*([!-}]*).*$"
+              nbexpr: 2
+              subexpr: 1
+      - fielddef:
+          name: invite-name
+          body:
+          - regexp:
+              name: invite-name
+              expr: '[Ii][Nn][Vv][Ii][Tt][Ee][   ]*sip:([A-Za-z0-9._-]*)@([A-Za-z0-9.:_-]*) (SIP/2.0)'
+              nbexpr: 3
+              subexpr: 1
+      - fielddef:
+          name: invite-addr
+          body:
+          - regexp:
+              name: invite-addr
+              expr: '[Ii][Nn][Vv][Ii][Tt][Ee][   ]*sip:([A-Za-z0-9._-]*)@([A-Za-z0-9.:_-]*) (SIP/2.0)'
+              nbexpr: 3
+              subexpr: 2
+      - fielddef:
+          name: bye-name
+          body:
+          - regexp:
+              name: bye-name
+              expr: '[Bb][Yy][Ee][   ]*sip:([A-Za-z0-9._-]*)@([A-Za-z0-9.:_-]*) (SIP/2.0)'
+              nbexpr: 3
+              subexpr: 1
+      - fielddef:
+          name: bye-addr
+          body:
+          - regexp:
+              name: bye-addr
+              expr: '[Bb][Yy][Ee][   ]*sip:([A-Za-z0-9._-]*)@([A-Za-z0-9.:_-]*) (SIP/2.0)'
+              nbexpr: 3
+              subexpr: 2
+      - fielddef:
+          name: ack-name
+          body:
+          - regexp:
+              name: ack-name
+              expr: '[Aa][Cc][Kk][   ]*sip:([A-Za-z0-9._-]*)@([A-Za-z0-9.:_-]*) (SIP/2.0)'
+              nbexpr: 3
+              subexpr: 1
+      - fielddef:
+          name: ack-addr
+          body:
+          - regexp:
+              name: ack-addr
+              expr: '[Aa][Cc][Kk][   ]*sip:([A-Za-z0-9._-]*)@([A-Za-z0-9.:_-]*) (SIP/2.0)'
+              nbexpr: 3
+              subexpr: 2
+      - fielddef:
+          name: call-id
+          body:
+          - regexp:
+              name: call-id
+              expr: "[Cc][Aa][Ll][Ll]-[Ii][Dd][ \t]*:[ \t]*([!-}]*).*$"
+              nbexpr: 2
+              subexpr: 1
+      - fielddef:
+          name: call-id-addr
+          body:
+          - regexp:
+              name: call-id-addr
+              expr: '[Cc][Aa][Ll][Ll]-[Ii][Dd][   ]*:[  ]*([!-}]*)@([!-}]*).*$'
+              nbexpr: 3
+              subexpr: 2
+      - fielddef:
+          name: call-id-id
+          body:
+          - regexp:
+              name: call-id-id
+              expr: '[Cc][Aa][Ll][Ll]-[Ii][Dd][   ]*:[  ]*([!-}]*)@([!-}]*).*$'
+              nbexpr: 3
+              subexpr: 1
+      - fielddef:
+          name: via
+          body:
+          - regexp:
+              name: via
+              expr: "[Vv][Ii][Aa][ \t]*:[ \t](.*)$"
+              nbexpr: 2
+              subexpr: 1
+      - fielddef:
+          name: via-transport
+          body:
+          - regexp:
+              name: via-transport
+              expr: '[Vv][Ii][Aa][    ]*:[  ]SIP/2.0/(UDP|TCP) ([A-Za-z0-9.:_-]*)(;branch=(.*))*'
+              nbexpr: 5
+              subexpr: 1
+      - fielddef:
+          name: via-addr
+          body:
+          - regexp:
+              name: via-addr
+              expr: '[Vv][Ii][Aa][    ]*:[  ]SIP/2.0/(UDP|TCP) ([A-Za-z0-9.:_-]*)(;branch=(.*))*'
+              nbexpr: 5
+              subexpr: 2
+      - fielddef:
+          name: via-branch
+          body:
+          - regexp:
+              name: via-branch
+              expr: '[Vv][Ii][Aa][    ]*:[  ]SIP/2.0/(UDP|TCP) ([A-Za-z0-9.:_-]*)(;branch=(.*))*'
+              nbexpr: 5
+              subexpr: 4
+      - fielddef:
+          name: from
+          body:
+          - regexp:
+              name: from
+              expr: "[Ff][Rr][Oo][Mm][ \t]*:[ \t](.*)$"
+              nbexpr: 2
+              subexpr: 1
+      - fielddef:
+          name: from-realname
+          body:
+          - regexp:
+              name: from-realname
+              expr: '[Ff][Rr][Oo][Mm][   ]*:[   ]*([A-Za-z0-9._ "\-]*)[   <]*sip:([!-}]*)@([A-Za-z0-9.:_\-]*)>*(;tag=(.*))*'
+              nbexpr: 6
+              subexpr: 1
+      - fielddef:
+          name: from-name
+          body:
+          - regexp:
+              name: from-name
+              expr: '[Ff][Rr][Oo][Mm][   ]*:[   ]*([A-Za-z0-9._ "-]*)[   <]*sip:([!-}]*)@([A-Za-z0-9.:_-]*)>*(;tag=(.*))*'
+              nbexpr: 6
+              subexpr: 2
+      - fielddef:
+          name: from-addr
+          body:
+          - regexp:
+              name: from-addr
+              expr: '[Ff][Rr][Oo][Mm][   ]*:[   ]*([A-Za-z0-9._ "-]*)[   <]*sip:([!-}]*)@([A-Za-z0-9.:_-]*)>*(;tag=(.*))*'
+              nbexpr: 6
+              subexpr: 3
+      - fielddef:
+          name: from-tag
+          body:
+          - regexp:
+              name: from-tag
+              expr: '[Ff][Rr][Oo][Mm][   ]*:[   ]*([A-Za-z0-9._ "-]*)[   <]*sip:([!-}]*)@([A-Za-z0-9.:_\-]*)>*(;tag=(.*))*'
+              nbexpr: 6
+              subexpr: 4
+      - fielddef:
+          name: to
+          body:
+          - regexp:
+              name: to
+              expr: "[Tt][Oo][ \t]*:[ \t](.*)$"
+              nbexpr: 2
+              subexpr: 1
+      - fielddef:
+          name: to-realname
+          body:
+          - regexp:
+              name: to-realname
+              expr: '[Tt][Oo][   ]*:[   ]*([A-Za-z0-9._ "-]*)[   <]*sip:([!-}]*)@([A-Za-z0-9.:_\-]*)>*(;tag=(.*))*'
+              nbexpr: 6
+              subexpr: 1
+      - fielddef:
+          name: to-name
+          body:
+          - regexp:
+              name: to-name
+              expr: '[Tt][Oo][   ]*:[   ]*([A-Za-z0-9. "_-]*)[   <]*sip:([!-}]*)@([A-Za-z0-9.:_\-]*)>*(;tag=(.*))*'
+              nbexpr: 6
+              subexpr: 2
+      - fielddef:
+          name: to-addr
+          body:
+          - regexp:
+              name: to-addr
+              expr: '[Tt][Oo][   ]*:[   ]*([A-Za-z0-9._ "-]*)[   <]*sip:([!-}]*)@([A-Za-z0-9.:_\-]*)>*(;tag=(.*))*'
+              nbexpr: 6
+              subexpr: 3
+      - fielddef:
+          name: to-tag
+          body:
+          - regexp:
+              name: to-tag
+              expr: '[Tt][Oo][   ]*:[   ]*([A-Za-z0-9. "_-]*)[   <]*sip:([!-}]*)@([A-Za-z0-9.:_\-]*)>*(;tag=(.*))*'
+              nbexpr: 6
+              subexpr: 4
+      - fielddef:
+          name: cseq
+          body:
+          - regexp:
+              name: cseq
+              expr: "[Cc][Ss][Ee][Qq][ \t]*:[ \t](.*)$"
+              nbexpr: 2
+              subexpr: 1
+      - fielddef:
+          name: contact
+          body:
+          - regexp:
+              name: contact
+              expr: "[Cc][Oo][Nn][Tt][Aa][Cc][Tt][ \t]*:[ \t](.*)$"
+              nbexpr: 2
+              subexpr: 1
+      - fielddef:
+          name: max-forward
+          body:
+          - regexp:
+              name: maxforward
+              expr: "[Mm][Aa][Xx]-[Ff][Oo][Rr][Ww][Aa][Rr][Dd][Ss][ \t]*:[ \t](.*)$"
+              nbexpr: 2
+              subexpr: 1
+      - fielddef:
+          name: subject
+          body:
+          - regexp:
+              name: subject
+              expr: "[Ss][Uu][Bb][Jj][Ee][Cc][Tt][ \t]*:[ \t](.*)$"
+              nbexpr: 2
+              subexpr: 1
+  - body:
+      name: data
+      type: data-type
+      body:
+      - fielddef:
+          name: v
+          body:
+          - regexp:
+              name: v
+              expr: "[v]=[ \t]*(.*)$"
+              nbexpr: 2
+              subexpr: 1
+      - fielddef:
+          name: o
+          body:
+          - regexp:
+              name: o
+              expr: "[o][ \t]*=[ \t]*(.*)$"
+              nbexpr: 2
+              subexpr: 1
+      - fielddef:
+          name: s
+          body:
+          - regexp:
+              name: s
+              expr: "[s][ \t]*=[ \t]*(.*)$"
+              nbexpr: 2
+              subexpr: 1
+      - fielddef:
+          name: i
+          body:
+          - regexp:
+              name: i
+              expr: "[i][ \t]*=[ \t]*(.*)$"
+              nbexpr: 2
+              subexpr: 1
+      - fielddef:
+          name: u
+          body:
+          - regexp:
+              name: u
+              expr: "[u][ \t]*=[ \t]*(.*)$"
+              nbexpr: 2
+              subexpr: 1
+      - fielddef:
+          name: e
+          body:
+          - regexp:
+              name: e
+              expr: "[e][ \t]*=[ \t]*(.*)$"
+              nbexpr: 2
+              subexpr: 1
+      - fielddef:
+          name: p
+          body:
+          - regexp:
+              name: p
+              expr: "[p][ \t]*=[ \t]*(.*)$"
+              nbexpr: 2
+              subexpr: 1
+      - fielddef:
+          name: c
+          body:
+          - regexp:
+              name: c
+              expr: "[c][ \t]*=[ \t]*(.*)$"
+              nbexpr: 2
+              subexpr: 1
+      - fielddef:
+          name: b
+          body:
+          - regexp:
+              name: b
+              expr: "[b][ \t]*=[ \t]*(.*)$"
+              nbexpr: 2
+              subexpr: 1
+      - fielddef:
+          name: z
+          body:
+          - regexp:
+              name: z
+              expr: "[z][ \t]*=[ \t]*(.*)$"
+              nbexpr: 2
+              subexpr: 1
+      - fielddef:
+          name: k
+          body:
+          - regexp:
+              name: k
+              expr: "[k][ \t]*=[ \t]*(.*)$"
+              nbexpr: 2
+              subexpr: 1
+      - fielddef:
+          name: a
+          body:
+          - regexp:
+              name: a
+              expr: "[a][ \t]*=[ \t]*(.*)$"
+              nbexpr: 2
+              subexpr: 1
+      - fielddef:
+          name: t
+          body:
+          - regexp:
+              name: t
+              expr: "[t][ \t]*=[ \t]*(.*)$"
+              nbexpr: 2
+              subexpr: 1
+      - fielddef:
+          name: r
+          body:
+          - regexp:
+              name: r
+              expr: "[r][ \t]*=[ \t]*(.*)$"
+              nbexpr: 2
+              subexpr: 1
+      - fielddef:
+          name: m
+          body:
+          - regexp:
+              name: m
+              expr: "[m][ \t]*=[ \t]*(.*)$"
+              nbexpr: 2
+              subexpr: 1
+  - dictionary:
+      session-method: field
+      session-id: call-id
+      out-of-session-id: call-id
+      body:
+      - message:
+          name: INVITE
+      - message:
+          name: ACK
+      - message:
+          name: BYE
+      - message:
+          name: REGISTER
+      - message:
+          name: CANCEL
+      - message:
+          name: OPTIONS
+      - message:
+          name: 100
+      - message:
+          name: 180
+      - message:
+          name: 181
+      - message:
+          name: 182
+      - message:
+          name: 183
+      - message:
+          name: 200
+      - message:
+          name: 300
+      - message:
+          name: 301
+      - message:
+          name: 302
+      - message:
+          name: 305
+      - message:
+          name: 380
+      - message:
+          name: 400
+      - message:
+          name: 401
+      - message:
+          name: 402
+      - message:
+          name: 403
+      - message:
+          name: 404
+      - message:
+          name: 405
+      - message:
+          name: 406
+      - message:
+          name: 407
+      - message:
+          name: 408
+      - message:
+          name: 410
+      - message:
+          name: 413
+      - message:
+          name: 414
+      - message:
+          name: 415
+      - message:
+          name: 416
+      - message:
+          name: 420
+      - message:
+          name: 423
+      - message:
+          name: 480
+      - message:
+          name: 481
+      - message:
+          name: 482
+      - message:
+          name: 483
+      - message:
+          name: 484
+      - message:
+          name: 485
+      - message:
+          name: 486
+      - message:
+          name: 487
+      - message:
+          name: 488
+      - message:
+          name: 491
+      - message:
+          name: 493
+      - message:
+          name: 500
+      - message:
+          name: 501
+      - message:
+          name: 502
+      - message:
+          name: 503
+      - message:
+          name: 504
+      - message:
+          name: 505
+      - message:
+          name: 513
+      - message:
+          name: 600
+      - message:
+          name: 603
+      - message:
+          name: 604
+      - message:
+          name: 606

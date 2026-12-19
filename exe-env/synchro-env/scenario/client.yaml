@@ -1,0 +1,37 @@
+scenario:
+- counter:
+  - counterdef:
+      name: session-counter
+      init: 0
+- init:
+  - send:
+      channel: channel-1
+      body:
+      - command-synchro:
+          name: CMD_INITSYNCHRO
+  - receive:
+      channel: channel-1
+      body:
+      - command-synchro:
+          name: CMD_INITSYNCHRO
+- traffic:
+  - send:
+      channel: channel-1
+      body:
+      - action:
+        - inc-counter:
+            name: session-counter
+        - set-value:
+            name: user-id-1
+            format: $(session-counter)
+      - command-synchro:
+          name: CMD_CALLCREATE
+      - action:
+        - store:
+            name: SESSION-ID
+            entity: user-id-1
+  - receive:
+      channel: channel-1
+      body:
+      - command-synchro:
+          name: CMD_CALLCREATE

@@ -15,13 +15,14 @@
 FROM alpine:3.20 AS builder
 
 # build-base = gcc/g++/make/musl-dev;
-# openssl-dev provides the headers for libtrans_iptls.so and lib_crypto.so.
-RUN apk add --no-cache build-base cmake flex bison openssl-dev
+# openssl-dev provides the headers for libtrans_iptls.so and lib_crypto.so;
+# yaml-dev provides libyaml headers for SEAGULL_WITH_YAML.
+RUN apk add --no-cache build-base cmake flex bison openssl-dev yaml-dev
 
 WORKDIR /src
 COPY . .
 
-RUN cmake -S . -B build -DCMAKE_BUILD_TYPE=Release \
+RUN cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DSEAGULL_WITH_YAML=ON \
     && cmake --build build -j "$(nproc)"
 
 # ---------------------------------------------------------------------------
@@ -30,8 +31,9 @@ RUN cmake -S . -B build -DCMAKE_BUILD_TYPE=Release \
 FROM alpine:3.20 AS runtime
 
 # libstdc++ pulls in libgcc; bash is needed by the bundled example run/*.sh;
-# libssl3/libcrypto3 are needed by the libtrans_iptls.so / lib_crypto.so plugins.
-RUN apk add --no-cache libstdc++ bash libssl3 libcrypto3 \
+# libssl3/libcrypto3 are needed by the libtrans_iptls.so / lib_crypto.so plugins;
+# yaml is libyaml for YAML scenario/config support.
+RUN apk add --no-cache libstdc++ bash libssl3 libcrypto3 yaml \
     && adduser -D -u 10001 seagull
 
 # Layout mirrors the project's historical install layout:
@@ -40,7 +42,7 @@ RUN apk add --no-cache libstdc++ bash libssl3 libcrypto3 \
 #   default remote-ctrl dico -> /opt/seagull/config
 COPY --from=builder /src/build/bin/ /usr/local/bin/
 COPY --from=builder /src/exe-env/ /opt/seagull/
-COPY --from=builder /src/generator-control/remote-ctrl.xml /opt/seagull/config/
+COPY --from=builder /src/generator-control/remote-ctrl.* /opt/seagull/config/
 
 # Example configs write stats/logs to ../logs relative to each env's run/ dir.
 RUN for d in /opt/seagull/*-env; do mkdir -p "$d/logs"; done \
