@@ -392,23 +392,16 @@ Nice to have, unrelated to SIGTRAN:
       yaml-cpp, which needs C++11 while this tree builds as `-std=gnu++98`.
       Best done additively behind `SEAGULL_WITH_YAML`, with a converter for the
       121 bundled example files, so XML keeps working.
-- [ ] **Fix the `check-value` look-ahead/look-back branching** — it is dead code
-      under clang. `C_CheckValueAction.cpp:47,50` returns `T_exeCode(20 + n)`
-      and `(T_exeCode)(0 - n)`, but `T_exeCode` (`generator-scenario/
-      exe_code_t.h`) has 14 enumerators, so its value range is 0–15 and cannot
-      hold either. Casting out-of-range values to an enum is undefined in C++98;
-      clang folds the guard at `C_Scenario.cpp:486` (`L_exeCode > 19 ||
-      L_exeCode < 0`) to `false` and drops the branch, so the feature works on
-      GCC only by accident of how it widens the enum. The fix is a large
-      sentinel enumerator to widen the range — but do it *together with* a
-      scenario that actually exercises look-ahead/look-back, since no bundled
-      example does, and the fix activates logic that has never run.
-- [ ] **Work through clang's `-Woverloaded-virtual`** (18 hits) — a hidden
-      virtual in the transport/socket hierarchy silently fails to dispatch, so
-      these are worth reading individually rather than suppressing.
-      `C_Socket::_open` vs `C_SocketListen::_open` is the archetype. Of the 68
-      clang warnings this is the highest-signal group; the rest are mostly
-      `-Wunused-but-set-variable` (27) plus intentional assignment-as-condition.
+- [x] **Fix the `check-value` look-ahead/look-back branching** — widened
+      `T_exeCode` with `E_EXE_MIN`/`E_EXE_MAX` sentinels, fixed `E_EXE_ERR_BRANCH_EXP`
+      handling and bounds checking in `C_Scenario`, and added an end-to-end
+      scenario (`exe-env/diameter-env/scenario/branch.{client,server}.xml`,
+      `tests/test_branch.sh`).
+- [x] **Work through clang's `-Woverloaded-virtual`** (18 hits) — all 18 hits
+      came from `C_Socket::_open` (a non-polymorphic helper called only via
+      `C_Socket::_open(...)`) being marked `virtual` and hidden by
+      `C_SocketListen`/`C_SocketServer`/`C_SocketClient::_open`; made
+      `C_Socket::_open` non-virtual (0 clang `-Woverloaded-virtual` warnings).
 
 ## License
 

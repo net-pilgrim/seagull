@@ -20,7 +20,12 @@
 #ifndef _EXE_CODE_T_H
 #define _EXE_CODE_T_H
 
+#include <limits.h>
+
 typedef enum _enum_exe_code {
+  // Widen the enum range to full signed int so check-value look_back (0 - n)
+  // and look_ahead (20 + n) return values are well-defined in C++98.
+  E_EXE_MIN = INT_MIN,
   E_EXE_NOERROR = 0,
   
   E_EXE_TRAFFIC_END,
@@ -36,7 +41,8 @@ typedef enum _enum_exe_code {
   E_EXE_ABORT_CHECK,
   E_EXE_TIMEOUT,
   E_EXE_ERROR,
-  E_EXE_ERR_BRANCH_EXP
+  E_EXE_ERR_BRANCH_EXP,
+  E_EXE_MAX = INT_MAX
 } T_exeCode ;
 
 

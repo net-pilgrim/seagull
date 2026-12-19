@@ -87,7 +87,9 @@ public:
 
   virtual void           set_properties () ;
 
-  virtual int            _open (int    P_socket_domain, 
+  // Non-virtual: subclasses call C_Socket::_open explicitly and define their
+  // own role-specific virtual _open overloads.
+  int                    _open (int    P_socket_domain, 
 	                        size_t P_buffer_size,
 	                        C_ProtocolBinaryFrame *P_protocol);
   int                    get_id () ;

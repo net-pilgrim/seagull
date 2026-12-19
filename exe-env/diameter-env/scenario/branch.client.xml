@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="ISO-8859-1" ?>
+<!--
+  Exercises check-value look_ahead and look_back branching:
+    cmd 0: send UAR
+    cmd 1: expect UAA; receives MAA -> look_ahead="3" jumps to cmd 4 (skips 2, 3)
+    cmd 2: send LIR (reached via look_back from cmd 5)
+    cmd 3: expect LIA; receives LIA -> look_ahead="3" jumps to cmd 6 (END)
+    cmd 4: send MAR
+    cmd 5: expect MAA; receives UAA -> look_back="3" jumps back to cmd 2
+-->
+<scenario>
+
+<counter>
+  <counterdef name="HbH-counter" init="1000"> </counterdef>
+  <counterdef name="EtE-counter" init="2000"> </counterdef>
+  <counterdef name="session-counter" init="0"> </counterdef>
+</counter>
+
+<init>
+  <send channel="channel-1">
+    <command name="CER">
+      <avp name="Origin-Host" value="seagull.ims.hpintelco.org"> </avp>
+      <avp name="Origin-Realm" value="ims.hpintelco.org"> </avp>
+      <avp name="Host-IP-Address" value="0x00010a03fc5e"> </avp>
+      <avp name="Vendor-Id" value="11"> </avp>
+      <avp name="Product-Name" value="HP Cx Interface"> </avp>
+      <avp name="Origin-State-Id" value="1094807040"> </avp>
+      <avp name="Supported-Vendor-Id" value="10415"> </avp>
+      <avp name="Auth-Application-Id" value="167772151"> </avp>
+      <avp name="Acct-Application-Id" value="0"> </avp>
+      <avp name="Firmware-Revision" value="1"> </avp>
+    </command>
+  </send>
+
+  <receive channel="channel-1">
+    <command name="CEA">
+    </command>
+    <action>
+      <!-- Non-matching branch_on on an expected message must fall through -->
+      <check-value branch_on="PPA" look_ahead="2" behaviour="error"></check-value>
+    </action>
+  </receive>
+</init>
+
+<traffic>
+  <!-- cmd 0 -->
+  <send channel="channel-1">
+    <action>
+      <inc-counter name="HbH-counter"> </inc-counter>
+      <inc-counter name="EtE-counter"> </inc-counter>
+      <inc-counter name="session-counter"> </inc-counter>
+      <set-value name="HbH-id" format="$(HbH-counter)"></set-value>
+      <set-value name="EtE-id" format="$(EtE-counter)"></set-value>
+      <set-value name="Session-Id" format=".;1096298391;$(session-counter)"></set-value>
+    </action>
+    <command name="UAR">
+      <avp name="Session-Id" value="value_is_replaced"> </avp>
+      <avp name="Origin-Host" value="seagull"> </avp>
+      <avp name="Origin-Realm" value="ims.hpintelco.org"> </avp>
+      <avp name="Destination-Realm" value="ims.hpintelco.org"> </avp>
+    </command>
+    <action>
+      <store name="sid" entity="Session-Id"></store>
+    </action>
+  </send>
+
+  <!-- cmd 1: receives unexpected MAA (decoded by cmd-code 303 as MAR) -> jumps +3 to cmd 4 -->
+  <receive channel="channel-1">
+    <command name="UAA">
+    </command>
+    <action>
+      <check-value branch_on="PPR" look_ahead="1" behaviour="error"></check-value>
+      <check-value branch_on="MAR" look_ahead="3" behaviour="error"></check-value>
+    </action>
+  </receive>
+
+  <!-- cmd 2: reached only via look_back from cmd 5 -->
+  <send channel="channel-1">
+    <action>
+      <inc-counter name="HbH-counter"> </inc-counter>
+      <inc-counter name="EtE-counter"> </inc-counter>
+      <set-value name="HbH-id" format="$(HbH-counter)"></set-value>
+      <set-value name="EtE-id" format="$(EtE-counter)"></set-value>
+      <restore name="sid" entity="Session-Id"></restore>
+    </action>
+    <command name="LIR">
+      <avp name="Session-Id" value="value_is_replaced"> </avp>
+      <avp name="Origin-Host" value="seagull"> </avp>
+      <avp name="Origin-Realm" value="ims.hpintelco.org"> </avp>
+      <avp name="Destination-Realm" value="ims.hpintelco.org"> </avp>
+    </command>
+  </send>
+
+  <!-- cmd 3: receives expected LIA (decoded by cmd-code 302 as LIR) -> jumps +3 to END (cmd 6) -->
+  <receive channel="channel-1">
+    <command name="LIA">
+    </command>
+    <action>
+      <check-value branch_on="LIR" look_ahead="3" behaviour="error"></check-value>
+    </action>
+  </receive>
+
+  <!-- cmd 4: reached via look_ahead from cmd 1 -->
+  <send channel="channel-1">
+    <action>
+      <inc-counter name="HbH-counter"> </inc-counter>
+      <inc-counter name="EtE-counter"> </inc-counter>
+      <set-value name="HbH-id" format="$(HbH-counter)"></set-value>
+      <set-value name="EtE-id" format="$(EtE-counter)"></set-value>
+      <restore name="sid" entity="Session-Id"></restore>
+    </action>
+    <command name="MAR">
+      <avp name="Session-Id" value="value_is_replaced"> </avp>
+      <avp name="Origin-Host" value="seagull"> </avp>
+      <avp name="Origin-Realm" value="ims.hpintelco.org"> </avp>
+      <avp name="Destination-Realm" value="ims.hpintelco.org"> </avp>
+    </command>
+  </send>
+
+  <!-- cmd 5: receives unexpected UAA (decoded by cmd-code 300 as UAR) -> jumps -3 back to cmd 2 -->
+  <receive channel="channel-1">
+    <command name="MAA">
+    </command>
+    <action>
+      <check-value branch_on="UAR" look_back="3" behaviour="error"></check-value>
+    </action>
+  </receive>
+</traffic>
+
+</scenario>

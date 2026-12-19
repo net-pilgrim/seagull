@@ -496,6 +496,13 @@ if(L_exeCode >19 || L_exeCode < 0){
     // Get the next command
     P_callCtxt -> next_cmd();
     L_cmdIdx = P_callCtxt->get_current_cmd_idx();
+    if (L_cmdIdx < 0 || L_cmdIdx >= m_sequence_max) {
+      GEN_LOG_EVENT(LOG_LEVEL_TRAFFIC_ERR,
+                    "Branch target index [" << L_cmdIdx
+                    << "] out of range [0.." << (m_sequence_max - 1) << "]");
+      L_exeCode = E_EXE_ERROR ;
+      break ;
+    }
 
     // Get new command description
     L_pCmd = &m_cmd_sequence[L_cmdIdx] ;
@@ -823,6 +830,7 @@ T_exeCode C_Scenario::execute_action(T_pCmd_scenario P_pCmd,
     if(L_exeCode > 19 || L_exeCode < 0){
         L_BRANCH = true;
         L_exeCodeBranch = L_exeCode;
+        L_exeCode = E_EXE_NOERROR;
     }
     switch (L_exeCode) {
     case E_EXE_ERROR       :
@@ -834,19 +842,24 @@ T_exeCode C_Scenario::execute_action(T_pCmd_scenario P_pCmd,
       L_suspend = true;
       break ;
     case E_EXE_ERR_BRANCH_EXP:
-      if(boolUnex)
-      return E_EXE_ABORT_CHECK;
+      // Reset so a non-matching branch_on does not fail an expected message
+      // or short-circuit subsequent branch_on rules on an unexpected message.
+      L_exeCode = E_EXE_NOERROR;
       break;
     default:
       break;
     }
   } // for L_i
 
-  if ((L_exeCode == E_EXE_NOERROR) && (L_suspend == true)) {
-    L_exeCode = E_EXE_SUSPEND ;
-  } 
-  if(L_suspend != true && L_BRANCH == true)
-    L_exeCode = L_exeCodeBranch ;
+  if (L_exeCode == E_EXE_NOERROR) {
+    if (L_suspend == true) {
+      L_exeCode = E_EXE_SUSPEND ;
+    } else if (L_BRANCH == true) {
+      L_exeCode = L_exeCodeBranch ;
+    } else if (boolUnex == true) {
+      L_exeCode = E_EXE_ABORT_CHECK ;
+    }
+  }
   
   GEN_DEBUG(1, "C_Scenario::execute_action() end");
   return (L_exeCode);
